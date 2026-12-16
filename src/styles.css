@@ -727,14 +727,10 @@ kbd { white-space: nowrap; font: 600 .68rem var(--sans); border: 1px solid var(-
 .st-view { background: var(--paper-2); }
 .st-tool.on, .st-btn.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent-text); }
 
-/* ---------- mobile file intake (phones only) ---------- */
-.mup { display: none; }
-@media (max-width: 640px) {
-  .desk-only { display: none !important; }
-  .mup {
-    display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 18px; border-radius: 28px;
-    background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-lg);
-  }
+/* ---------- file intake (every screen size) ---------- */
+.mup {
+  display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 600px; padding: 18px; border-radius: 28px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-lg);
 }
 .mup-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .mup-title { font: 800 1.22rem/1.2 var(--serif); letter-spacing: -.02em; margin: 0 0 3px; }
@@ -856,6 +852,22 @@ kbd { white-space: nowrap; font: 600 .68rem var(--sans); border: 1px solid var(-
 @keyframes mup-shimmer { to { background-position: -200% 0; } }
 .mup[data-state='done'] .mup-bar { cursor: pointer; border-color: transparent; box-shadow: 0 12px 24px -12px rgba(79, 70, 229, .8); animation: mup-pop .45s cubic-bezier(.34, 1.56, .64, 1); }
 .mup[data-state='done'] .mup-fill { background: linear-gradient(90deg, #6366F1, #4F7BF7); }
+
+@media (min-width: 641px) {
+  .mup { padding: 26px; gap: 18px; }
+  .mup-title { font-size: 1.4rem; }
+  .mup-sub { font-size: .86rem; }
+  .mup-stage { height: 280px; }
+  .mup-cloudwrap { width: 190px; top: 34px; }
+  .mup:not([data-state='idle']) .mup-cloudwrap { top: 52px; }
+  .mup-hint { bottom: 30px; }
+  .mup-hint b { font-size: 1.08rem; }
+  .mup-card { width: 62px; height: 78px; left: -31px; }
+  .mup-card .mup-thumb { width: 52px; height: 68px; }
+  .mup-row { padding: 10px 14px 10px 10px; }
+  .mup-browse:hover { background: var(--deep); }
+  .mup[data-state='idle'] .mup-stage:hover { border-color: var(--accent); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .mup *, .mup *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -18,7 +18,7 @@ const en = {
   'hero.explore': 'Browse all 34 tools', 'hero.private': 'How your files stay private',
   'common.loadFail': 'Part of Quire didn’t load. This happens when the app is restarted or updated while the page is open, or the connection drops. Reload the page and try again — your files stay on your device.',
   'common.reload': 'Reload page',
-  'up.title': 'Add files', 'up.titleOne': 'Add a file', 'up.tap': 'Tap to choose', 'up.orDrop': 'or drop files here',
+  'up.title': 'Add files', 'up.titleOne': 'Add a file', 'up.tap': 'Tap to choose', 'up.click': 'Click to choose', 'up.orDrop': 'or drop files here',
   'up.browse': 'Browse files', 'up.onDevice': 'On device', 'up.max': 'up to 100 MB',
   'up.typesMany': '{types} files', 'up.typesOne': 'One {types} file', 'up.limitMany': 'Up to 100 MB each · several at a time', 'up.limitOne': 'Up to 100 MB',
   'up.adding': 'Adding files', 'up.addingN': 'Adding {n} of {total}', 'up.file': 'file', 'up.next': 'Up next', 'up.reading': 'Reading…', 'up.ready': 'Ready',

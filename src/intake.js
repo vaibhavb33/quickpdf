@@ -59,7 +59,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * @param {{ multiple: boolean, exts: string[], open: () => void, drop: (files: File[]) => void }} o
  */
-export function mobileIntake(o) {
+export function fileIntake(o) {
   const shown = [...new Set(o.exts.map((e) => (e === 'jpeg' ? 'jpg' : e === 'htm' ? 'html' : e).toUpperCase()))];
   o.types = shown.slice(0, 4).join(', ') + ' · ' + t('up.max');
   const title = h('h3', { class: 'mup-title' }, t(o.multiple ? 'up.title' : 'up.titleOne'));
@@ -68,7 +68,7 @@ export function mobileIntake(o) {
   const stage = h('button', { type: 'button', class: 'mup-stage', 'aria-label': t(o.multiple ? 'drop.select' : 'drop.selectOne') },
     h('span', { class: 'mup-cloudwrap', html: cloudSvg() }),
     stack,
-    h('span', { class: 'mup-hint' }, h('b', {}, t('up.tap')), h('small', {}, t('up.orDrop'))));
+    h('span', { class: 'mup-hint' }, h('b', {}, t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'up.click' : 'up.tap')), h('small', {}, t('up.orDrop'))));
   const types = h('div', { class: 'mup-types' },
     h('span', { class: 'mup-type-icons', html: shown.slice(0, 3).map(DOC_ICON).join('') }),
     h('b', {}, t(o.multiple ? 'up.typesMany' : 'up.typesOne', { types: shown.slice(0, 3).join(', ') })),
@@ -89,9 +89,12 @@ export function mobileIntake(o) {
   const busy = () => el.dataset.state !== 'idle';
   stage.addEventListener('click', () => { if (!busy()) o.open(); });
   browse.addEventListener('click', () => { if (!busy()) o.open(); });
-  ['dragenter', 'dragover'].forEach((ev) => stage.addEventListener(ev, (e) => { e.preventDefault(); if (!busy()) el.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach((ev) => stage.addEventListener(ev, (e) => { e.preventDefault(); el.classList.remove('over'); }));
-  stage.addEventListener('drop', (e) => { if (!busy()) o.drop([...e.dataTransfer.files]); });
+  // The whole card takes drops. A counter keeps the highlight steady while dragging across child elements.
+  let depth = 0;
+  el.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; if (!busy()) el.classList.add('over'); });
+  el.addEventListener('dragover', (e) => { e.preventDefault(); });
+  el.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; el.classList.remove('over'); } });
+  el.addEventListener('drop', (e) => { e.preventDefault(); depth = 0; el.classList.remove('over'); if (!busy()) o.drop([...e.dataTransfer.files]); });
 
   function reset() {
     el.dataset.state = 'idle';

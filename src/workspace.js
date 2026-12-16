@@ -5,9 +5,8 @@ import { h, formatBytes, downloadBlob, zipFiles, baseName } from './lib/util.js'
 import { FriendlyError, openPdfJs } from './lib/pdf.js';
 import { HOWTO } from './howto.js';
 import { toolIcon } from './icons.js';
-import { mobileIntake } from './intake.js';
+import { fileIntake } from './intake.js';
 
-const isPhone = () => matchMedia('(max-width: 640px)').matches;
 
 const MAX = 100 * 1024 * 1024;
 let handoff = null;
@@ -101,7 +100,7 @@ export function mountTool(main, tool, { toolCard }) {
 
   async function accept(list, mode = 'replace') {
     list = [...list].filter(Boolean);
-    if (mode === 'replace' && intake && intake.el.isConnected && isPhone() && list.length) {
+    if (mode === 'replace' && intake && intake.el.isConnected && list.length) {
       const picked = tool.multiple ? list : [list[0]];
       const ok = await intake.play(picked, problem);
       if (!alive || !ok.length) return;
@@ -125,21 +124,10 @@ export function mountTool(main, tool, { toolCard }) {
   function showPicker() {
     runCleanup();
     main.classList.remove('is-working');
-    const dropLine = tool.multiple ? t('drop.title') : t('drop.titleOne');
-    const zone = h('div', { class: 'dropzone tool-drop', tabindex: '0', role: 'button', 'aria-label': tool.multiple ? t('drop.select') : t('drop.selectOne') },
-      h('span', { class: 'btn primary xl', html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15.5v3a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg><span>' + (tool.multiple ? t('drop.select') : t('drop.selectOne')) + '</span>' }),
-      h('span', { class: 'dz-or' }, t('drop.or') + ' ' + dropLine.charAt(0).toLowerCase() + dropLine.slice(1)),
-      h('span', { class: 'dz-meta' }, tool.accept.ext.map((e) => e.toUpperCase()).join(' · ') + ' · up to 100 MB'));
     const open = () => { pickerMode = 'replace'; picker.click(); };
-    zone.addEventListener('click', open);
-    zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('over'); }));
-    ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('over'); }));
-    zone.addEventListener('drop', (e) => accept([...e.dataTransfer.files]));
-    intake = mobileIntake({ multiple: !!tool.multiple, exts: tool.accept.ext, open, drop: (f) => accept(f) });
-    zone.classList.add('desk-only');
+    intake = fileIntake({ multiple: !!tool.multiple, exts: tool.accept.ext, open, drop: (f) => accept(f) });
     const extra = tool.optionalFile ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { files = []; startWork(); } }, 'Or paste HTML code instead') : null;
-    area.replaceChildren(h('div', { class: 'pick' }, zone, intake.el, extra, h('p', { class: 'local-note', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ' + t('drop.local') })));
+    area.replaceChildren(h('div', { class: 'pick' }, intake.el, extra, h('p', { class: 'local-note', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ' + t('drop.local') })));
   }
 
   // ---------- work state ----------
