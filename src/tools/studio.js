@@ -5,8 +5,12 @@ import {
   StandardFonts, PDFName, PDFArray, PDFDict, PDFString, PDFHexString, PDFRef,
   PDFTextField, PDFCheckBox, PDFRadioGroup, PDFDropdown, PDFOptionList, degrees, rgb,
 } from 'pdf-lib';
-import { h, baseName, hexToRgb01, toWinAnsi, canvasToBlob, blobToBytes, fileToImage, downloadBlob, debounce } from '../lib/util.js';
+import { h, formatBytes, baseName, hexToRgb01, toWinAnsi, canvasToBlob, blobToBytes, fileToImage, downloadBlob, debounce } from '../lib/util.js';
 import { openPdfLib, renderPageToCanvas, openPdfJs, FriendlyError, closePdf } from '../lib/pdf.js';
+
+const svgIcon = (d) => () => h('span', { class: 'ic', html: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` });
+const EYE_ICON = svgIcon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const DL_ICON = svgIcon('<path d="M12 4v11.5M7.5 11 12 15.5 16.5 11"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V17"/>');
 import { select as uSelect, text as uText, number as uNumber, range as uRange, checkbox as uCheck, color as uColor, segmented, note } from '../ui.js';
 import { docFor, bytesFor, pdfOut } from './common.js';
 import { parseOps, textRuns, removeRuns, pageContentBytes, pageFonts, encodeWith, widthWith, mul } from '../lib/content.js';
@@ -300,6 +304,10 @@ export const editPdf = {
     // ---------------- history ----------------
     const snap = () => ({ pages: pages.map((p) => ({ ...p })), objs: objs.map(cloneObj), fields: { ...fieldValues } });
     let hist = [snap()], hi = 0, lastKey = null, lastT = 0, savedAt = 0;
+    // Apply / preview / download state (used by updateChrome, so declared up front).
+    let applied = null, working = false;
+    const isApplied = () => !!applied && applied.state === hist[hi];
+    let applyChrome = () => {}; // set once the apply section is built
     const isDirty = () => hi !== savedAt;
     function commit(key) {
       const now = Date.now();
@@ -339,12 +347,15 @@ export const editPdf = {
       if (document.fullscreenElement) document.exitFullscreen(); else if (w.requestFullscreen) w.requestFullscreen().catch(() => ctx.toast('Fullscreen isn’t available here.'));
     });
     const openBtn = btn(h('span', { html: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>' }), 'Open a different PDF', () => ctx.restart());
+    const previewBtn = h('button', { type: 'button', class: 'st-btn st-txt', title: 'Preview the edited PDF', onclick: () => runTask(previewNow) }, EYE_ICON(), h('span', {}, 'Preview'));
+    const downloadBtn = h('button', { type: 'button', class: 'st-btn st-txt st-dl', title: 'Apply changes and download', onclick: () => runTask(downloadNow) }, DL_ICON(), h('span', {}, 'Download'));
     const top = h('div', { class: 'st-top', role: 'toolbar', 'aria-label': 'Document' },
       h('span', { class: 'st-name', title: file.name }, file.name),
       h('div', { class: 'st-grp' }, undoBtn, redoBtn),
       h('div', { class: 'st-grp' }, btn('−', 'Zoom out', () => stepZoom(-1)), zoomSel, btn('+', 'Zoom in', () => stepZoom(1))),
       h('div', { class: 'st-grp' }, btn('‹', 'Previous page', () => goPage(curIdx - 1)), pageNo, btn('›', 'Next page', () => goPage(curIdx + 1))),
-      h('div', { class: 'st-grp st-right' }, thumbsBtn, fsBtn, openBtn));
+      h('div', { class: 'st-grp st-right' }, thumbsBtn, fsBtn, openBtn),
+      h('div', { class: 'st-grp st-out' }, previewBtn, downloadBtn));
 
     const toolsBar = h('div', { class: 'st-tools', role: 'toolbar', 'aria-label': 'Editing tools' });
     const TOOLDEFS = [
@@ -1520,8 +1531,9 @@ export const editPdf = {
       undoBtn.disabled = hi === 0;
       redoBtn.disabled = hi >= hist.length - 1;
       const d = isDirty();
-      ctx.setActionEnabled(d);
-      hint.hidden = d;
+      ctx.setActionEnabled(!working && (d || !!applied) && !isApplied());
+      hint.hidden = d || !!applied;
+      applyChrome();
     }
 
     // ---------------- keyboard ----------------
@@ -1956,8 +1968,12 @@ export const editPdf = {
       } finally { await closePdf(d); }
     }
 
-    ctx.action('Apply changes & download', async () => {
-      if (!isDirty()) throw new FriendlyError('Make a change to the document first.');
+    // ---------------- apply, preview, download ----------------
+    // `applied` is the last file built from the edits, tied to the history state it was built from,
+    // so Preview and Download reuse it until something changes (undoing back to that state counts as unchanged).
+
+    async function applyNow() {
+      if (isApplied()) return applied;
       stopEditing();
       ctx.progress(0.2, 'Applying your changes…');
       const fallback = new Set();
@@ -1971,10 +1987,6 @@ export const editPdf = {
         await verify(res.bytes, [], fallback);
       }
       ctx.progress(1, 'Done');
-      const name = `${baseName(file.name)}_edited.pdf`;
-      const outFile = pdfOut(res.bytes, name);
-      savedAt = hi;
-      ctx.setLeaveGuard(null);
       const parts = [];
       const nObjs = objs.filter((o) => o.type !== 'textedit' && !(o.type === 'link' && o.orig)).length;
       const linksTouched = JSON.stringify(objs.filter((o) => o.type === 'link').map((o) => [o.pid, o.x, o.y, o.w, o.h, o.url])) !== initialLinks;
@@ -1988,8 +2000,122 @@ export const editPdf = {
       if (bad.size || res.stats.cover) notes.push(`On ${plural(bad.size || new Set(objs.filter((o) => o.type === 'textedit').map((o) => o.src)).size, 'page')}, the original text couldn’t be removed cleanly without disturbing nearby text, so it was covered with white and your text drawn on top.`);
       if (res.stats.image) notes.push(`${plural(res.stats.image, 'text block')} used characters the standard fonts can’t write and ${res.stats.image === 1 ? 'was' : 'were'} saved as an image.`);
       if (res.skippedLinks) notes.push(`${plural(res.skippedLinks, 'link')} without an address ${res.skippedLinks === 1 ? 'was' : 'were'} left out.`);
-      downloadBlob(outFile.blob, name);
-      ctx.done([outFile], { summary: (parts.length ? parts.join(', ') : 'Changes applied') + '. The file was re-opened and checked.', note: notes.join(' ') || undefined });
+      const name = `${baseName(file.name)}_edited.pdf`;
+      applied = {
+        state: hist[hi], bytes: res.bytes, name, out: pdfOut(res.bytes, name),
+        summary: (parts.length ? parts.join(', ') : 'Changes applied') + '. The file was re-opened and checked.',
+        note: notes.join(' '),
+      };
+      applyChrome();
+      return applied;
+    }
+
+    const needsChange = () => { if (!isDirty() && !applied) throw new FriendlyError('Make a change to the document first.'); };
+
+    async function downloadNow() {
+      needsChange();
+      const a = await applyNow();
+      downloadBlob(a.out.blob, a.name);
+      savedAt = hi;
+      updateChrome();
+      ctx.toast(`Downloaded ${a.name}`, 'info');
+    }
+
+    async function previewNow() {
+      // Nothing changed yet: show the original so the button is still useful.
+      const a = isDirty() || applied ? await applyNow() : null;
+      const bytes = a ? a.bytes : await ctx.bytes(file);
+      ctx.progress(1, 'Opening preview…');
+      const d = await openPdfJs(bytes.slice());
+      openPreview(d, a, bytes.length);
+    }
+
+    // Toolbar buttons run outside the side panel's action button, so they handle busy state and errors here.
+    async function runTask(fn) {
+      if (working) return;
+      working = true;
+      ctx.clearError();
+      [previewBtn, downloadBtn].forEach((b) => { b.disabled = true; });
+      ctx.setActionEnabled(false);
+      try { await fn(); }
+      catch (e) {
+        if (!(e instanceof FriendlyError || e?.friendly)) console.error(e);
+        ctx.error(e instanceof FriendlyError || e?.friendly ? e.message : 'Something went wrong while building the file. ' + (e?.message || ''));
+      } finally {
+        working = false;
+        ctx.hideProgress();
+        [previewBtn, downloadBtn].forEach((b) => { b.disabled = false; });
+        updateChrome();
+      }
+    }
+
+    function openPreview(d, a, size) {
+      const pagesBox = h('div', { class: 'st-pv-pages' });
+      let io = null;
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      const close = () => { io?.disconnect(); ov.remove(); document.removeEventListener('keydown', onKey); closePdf(d); previewBtn.focus(); };
+      const what = a ? (isApplied() ? 'With your changes' : 'Your last applied changes') : 'Original — no changes yet';
+      const dl = h('button', { type: 'button', class: 'btn primary', onclick: () => { close(); runTask(downloadNow); } }, DL_ICON(), 'Download');
+      if (!a) dl.disabled = true;
+      const ov = h('div', { class: 'st-modal st-pv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Preview', onclick: (e) => { if (e.target === ov) close(); } },
+        h('div', { class: 'st-pv-box' },
+          h('div', { class: 'st-pv-head' },
+            h('div', { class: 'st-pv-title' }, h('h2', {}, 'Preview'),
+              h('p', {}, `${what} · ${d.numPages} ${d.numPages === 1 ? 'page' : 'pages'} · ${formatBytes(size)}`)),
+            h('div', { class: 'st-pv-acts' }, h('button', { type: 'button', class: 'btn ghost', onclick: close }, 'Keep editing'), dl)),
+          a && a.note ? h('p', { class: 'st-pv-note' }, a.note) : null,
+          pagesBox));
+      document.body.append(ov);
+      document.addEventListener('keydown', onKey);
+      dl.disabled ? ov.querySelector('.btn.ghost').focus() : dl.focus();
+      // Pages render as they scroll into view.
+      io = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const box = en.target;
+          io.unobserve(box);
+          d.getPage(+box.dataset.n).then((page) => {
+            const vp = page.getViewport({ scale: 1 });
+            const scale = (box.clientWidth * Math.min(2, window.devicePixelRatio || 1)) / vp.width;
+            return renderPageToCanvas(page, scale).then((c) => { box.querySelector('canvas')?.remove(); box.prepend(c); box.classList.add('ready'); });
+          }).catch(() => {});
+        }
+      }, { root: pagesBox, rootMargin: '600px 0px' });
+      (async () => {
+        for (let n = 1; n <= d.numPages; n++) {
+          const page = await d.getPage(n);
+          const vp = page.getViewport({ scale: 1 });
+          const box = h('div', { class: 'st-pv-page', 'data-n': n, style: { aspectRatio: `${vp.width} / ${vp.height}` } }, h('span', { class: 'st-pv-no' }, `${n} / ${d.numPages}`));
+          pagesBox.append(box);
+          io.observe(box);
+        }
+      })().catch(() => {});
+    }
+
+    // Side panel: status of the applied file, with the same Preview / Download choices.
+    const appliedBox = h('div', { class: 'st-applied', hidden: true });
+    ctx.opts.append(appliedBox);
+    applyChrome = () => {
+      if (!applied) { appliedBox.hidden = true; return; }
+      appliedBox.hidden = false;
+      const fresh = isApplied();
+      appliedBox.className = 'st-applied' + (fresh ? ' ok' : ' stale');
+      appliedBox.replaceChildren(
+        h('b', {}, fresh ? 'Changes applied' : 'You’ve made more changes'),
+        h('p', {}, fresh ? applied.summary : 'Apply them again to update the file. Preview and Download apply them for you.'),
+        ...(fresh && applied.note ? [h('p', { class: 'small' }, applied.note)] : []),
+        h('div', { class: 'st-applied-acts' },
+          h('button', { type: 'button', class: 'btn ghost small', onclick: () => runTask(previewNow) }, EYE_ICON(), 'Preview'),
+          h('button', { type: 'button', class: 'btn ghost small', onclick: () => runTask(downloadNow) }, DL_ICON(), 'Download')));
+    };
+
+    ctx.action('Apply changes', async () => {
+      needsChange();
+      if (isApplied()) { ctx.toast('Your changes are already applied.', 'info'); return; }
+      await applyNow();
+      ctx.toast('Changes applied. Preview or download the file.', 'info');
+      setTimeout(updateChrome, 0); // the panel re-enables its button when this returns
     });
+    updateChrome();
   },
 };

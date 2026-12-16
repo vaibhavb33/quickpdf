@@ -197,6 +197,7 @@ export function mountTool(main, tool, { toolCard }) {
       errorBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     },
     clearError() { errorBox.hidden = true; },
+    hideProgress() { progressBox.hidden = true; },
     toast,
     async pdfDoc(file = files[0]) {
       if (!file._bytes) file._bytes = new Uint8Array(await file.arrayBuffer());
