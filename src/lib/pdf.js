@@ -1,6 +1,7 @@
 // PDF.js (render/read) and pdf-lib (write) helpers.
-import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+// The legacy build carries polyfills, so older phones and tablets (Safari before 17.4) can open PDFs too.
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import {
   PDFDocument, PDFName, pushGraphicsState, popGraphicsState, beginText, endText, setFontAndSize,
   setTextRenderingMode, TextRenderingMode, setTextMatrix, showText, setCharacterSqueeze,

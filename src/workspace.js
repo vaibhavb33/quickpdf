@@ -23,10 +23,25 @@ const loaders = {
   ai: () => import('./tools/ai.js'),
 };
 
+// A tool's code couldn't be fetched: the server restarted or the site was updated
+// while this tab was open, or the connection dropped. Each browser words it differently.
+const LOAD_FAIL = /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Unable to preload CSS|Loading chunk .* failed|Outdated Optimize Dep/i;
+export const isLoadError = (e) => !!e && LOAD_FAIL.test(String(e.message || e));
+
+// Load a module, trying once more after a short pause before giving up.
+async function loadModule(fn) {
+  try { return await fn(); } catch (e) {
+    if (!isLoadError(e)) throw e;
+    await new Promise((r) => setTimeout(r, 800));
+    return fn();
+  }
+}
+
 function errMessage(e) {
   if (!e) return t('common.error');
   if (e instanceof FriendlyError || e.friendly) return e.message;
   const m = String(e.message || e);
+  if (isLoadError(e)) return t('common.loadFail');
   if (/out of memory|allocation failed|RangeError: Array buffer/i.test(m)) return 'Your device ran out of memory for this file. Try a smaller file or fewer pages.';
   return m || t('common.error');
 }
@@ -187,7 +202,12 @@ export function mountTool(main, tool, { toolCard }) {
       progressBox.querySelector('.bar span').style.width = (pct * 100).toFixed(1) + '%';
       if (msg != null) progressBox.querySelector('p').textContent = msg;
     },
-    error(msg) { errorBox.textContent = msg; errorBox.hidden = false; errorBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+    error(msg) {
+      errorBox.replaceChildren(msg);
+      if (msg === t('common.loadFail')) errorBox.append(h('button', { type: 'button', class: 'btn primary small', onclick: () => location.reload() }, t('common.reload')));
+      errorBox.hidden = false;
+      errorBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
     clearError() { errorBox.hidden = true; },
     toast,
     async pdfDoc(file = files[0]) {
@@ -216,7 +236,7 @@ export function mountTool(main, tool, { toolCard }) {
     fileListeners.clear();
     area.replaceChildren(h('div', { class: 'work' }, stage, side));
     try {
-      if (!mod) mod = await loaders[tool.mod]();
+      if (!mod) mod = await loadModule(loaders[tool.mod]);
       if (!alive) return;
       const impl = mod[tool.id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())];
       if (!impl) throw new Error('This tool is not available.');
@@ -225,7 +245,8 @@ export function mountTool(main, tool, { toolCard }) {
     } catch (e) {
       if (!(e instanceof FriendlyError || (e && (e.friendly || e.name === 'FriendlyError')))) console.error(e);
       if (!alive) return;
-      stage.replaceChildren(h('div', { class: 'note error' }, errMessage(e)));
+      stage.replaceChildren(h('div', { class: 'note error load-err' }, errMessage(e),
+        isLoadError(e) ? h('button', { type: 'button', class: 'btn primary small', onclick: () => location.reload() }, t('common.reload')) : null));
       actionBtn.hidden = true;
     }
   }

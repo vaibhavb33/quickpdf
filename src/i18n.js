@@ -16,6 +16,8 @@ const en = {
   'hero.sub': 'Merge, split, compress, convert, edit and sign PDFs in a few clicks. Free, no sign-up, and your files are never uploaded.',
   'hero.search': 'Find a tool: merge, compress, Word…',
   'hero.explore': 'Browse all 34 tools', 'hero.private': 'How your files stay private',
+  'common.loadFail': 'Part of Quire didn’t load. This happens when the app is restarted or updated while the page is open, or the connection drops. Reload the page and try again — your files stay on your device.',
+  'common.reload': 'Reload page',
   'up.title': 'Add files', 'up.titleOne': 'Add a file', 'up.tap': 'Tap to choose', 'up.orDrop': 'or drop files here',
   'up.browse': 'Browse files', 'up.onDevice': 'On device', 'up.max': 'up to 100 MB',
   'up.typesMany': '{types} files', 'up.typesOne': 'One {types} file', 'up.limitMany': 'Up to 100 MB each · several at a time', 'up.limitOne': 'Up to 100 MB',
