@@ -103,7 +103,7 @@ export function fileIntake(o) {
     list.replaceChildren();
     stack.replaceChildren();
     bar.disabled = true;
-    barFill.style.width = '0%';
+    barFill.style.setProperty('--w', '0%');
   }
 
   /**
@@ -129,7 +129,7 @@ export function fileIntake(o) {
     const ok = [];
     const setBar = (done, frac, idx) => {
       const pct = Math.round(((done + frac) / files.length) * 100);
-      barFill.style.width = pct + '%';
+      barFill.style.setProperty('--w', pct + '%');
       barPct.textContent = pct + '%';
       label(t('up.addingN', { n: Math.min(idx + 1, files.length), total: files.length }));
     };
@@ -200,7 +200,7 @@ export function fileIntake(o) {
     el.dataset.state = 'done';
     title.textContent = t(ok.length < files.length ? 'up.someReady' : ok.length === 1 ? 'up.oneReady' : 'up.allReady', { n: ok.length });
     sub.textContent = `${ok.length} ${ok.length === 1 ? t('up.file') : t('drop.files')} · ${formatBytes(ok.reduce((s, f) => s + f.size, 0))} · ${t('up.justNow')}`;
-    barFill.style.width = '100%';
+    barFill.style.setProperty('--w', '100%');
     label('<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4 4 9-9.5"/></svg>' + t('up.continue'));
     bar.disabled = false;
     // Open the tool on tap, or by itself after a short pause.

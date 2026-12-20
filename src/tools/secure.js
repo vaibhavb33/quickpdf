@@ -40,7 +40,7 @@ export const protectPdf = {
     const meter = h('div', { class: 'progress' }, h('div', { class: 'bar' }, h('span')), h('p', { class: 'small muted' }, 'Password strength'));
     pw.input.addEventListener('input', () => {
       const s = strength(pw.get());
-      meter.querySelector('.bar span').style.width = (s / 4) * 100 + '%';
+      meter.querySelector('.bar span').style.setProperty('--w', (s / 4) * 100 + '%');
       meter.querySelector('.bar span').style.background = ['#c0392b', '#c0392b', '#c9861a', '#2f7d6d', '#2f7d6d'][s];
       meter.querySelector('p').textContent = 'Password strength: ' + ['very weak', 'weak', 'fair', 'good', 'strong'][s];
     });

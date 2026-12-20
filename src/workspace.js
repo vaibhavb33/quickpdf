@@ -105,7 +105,7 @@ export function mountTool(main, tool, { toolCard }) {
     const el = h('div', { class: 'toast ' + kind, role: kind === 'error' ? 'alert' : 'status' }, msg);
     document.body.append(el);
     setTimeout(() => el.classList.add('out'), 4200);
-    setTimeout(() => el.remove(), 4800);
+    setTimeout(() => el.remove(), 4500);
   }
 
   async function accept(list, mode = 'replace') {
@@ -197,7 +197,7 @@ export function mountTool(main, tool, { toolCard }) {
     progress(frac, msg) {
       progressBox.hidden = false;
       const pct = Math.max(0, Math.min(1, frac || 0));
-      progressBox.querySelector('.bar span').style.width = (pct * 100).toFixed(1) + '%';
+      progressBox.querySelector('.bar span').style.setProperty('--w', (pct * 100).toFixed(1) + '%');
       if (msg != null) progressBox.querySelector('p').textContent = msg;
     },
     error(msg) {
