@@ -35,12 +35,36 @@ export const PAGES = {
     desc: 'PDFShots processes PDFs inside your browser. Files are never uploaded, stored or shared. See exactly what happens to a file when you use a tool.',
     h1: 'How your files stay on your device',
     intro: 'PDFShots is a static web app: the code that does the work downloads to your browser, and your files are read into memory on your own device. No file is sent to a PDFShots server, because there is no server that receives files.',
+    steps: [
+      ['The tool code loads', 'Opening a tool downloads the JavaScript and WebAssembly that do the work: PDF.js for reading, pdf-lib for writing, qpdf for encryption and repair, and Tesseract for OCR.'],
+      ['Your file is read locally', 'When you choose a file, the browser reads it into the memory of this tab. It is never sent in a network request.'],
+      ['The result is handed back', 'The finished file is created in memory and offered as a download. Closing the tab clears everything.'],
+    ],
+    sections: [
+      ['Why most online PDF tools upload your files', ['Most popular online PDF services send your document to their servers, process it there and send back the result. They usually promise to delete files after a set time, often one or two hours. That can be fine for a flyer, but it means a copy of a bank statement, contract, payslip or ID scan sits on someone else’s computer, even briefly, under someone else’s security.', 'Modern browsers are fast enough to do the same work locally. PDFShots uses that: the processing happens on your phone or computer, so there is no upload, no waiting for a transfer and no copy to delete afterwards.']],
+      ['Check it yourself', ['Open your browser’s developer tools, switch to the Network tab and run any tool. You will see the page’s own code load, and no request that carries your file. You can also load a tool, disconnect from the internet and run it: it still works, because nothing needs to be sent.']],
+      ['What is downloaded, and from where', ['The app itself (its code, fonts and icons) comes from pdfshots.com. The first time you use OCR, the Tesseract engine and the language data you choose (about 2–15 MB per language) are downloaded from the jsDelivr CDN and cached by your browser. Only the engine is fetched; your PDF is not sent anywhere.']],
+      ['Optional AI mode', ['Summarize, Chat and Translate work without any AI service. If you choose to add your own Anthropic API key, the extracted text, not the PDF file, is sent directly from your browser to Anthropic’s API to generate the answer. The key is kept only in this browser’s local storage and you can remove it at any time from the tool’s settings. Translate PDF can also run fully on-device in desktop Chrome 138 or newer.']],
+      ['Encryption and redaction', ['Protect PDF uses qpdf to apply 256-bit AES encryption, the strongest standard PDF encryption; without the password the file cannot be opened. Unlock PDF only removes a password you already know and never tries to guess one.', 'Redact PDF removes content for good: redacted pages are replaced with flattened images, so hidden text cannot be selected or copied back out, unlike a black box drawn over the text.']],
+      ['Limits we are open about', ['Because everything runs on your device, very large files depend on its memory; files up to 100 MB are supported. Word, Excel and PowerPoint conversions are faithful for normal documents, but complex layouts are simplified because there is no Office engine in the browser. When a result would be approximate or impossible, the tool tells you instead of handing back a broken file.']],
+    ],
   },
   privacy: {
     title: 'Privacy Policy | PDFShots',
     desc: 'PDFShots does not upload, store or sell your files or personal data. Read the plain-language privacy policy for the free in-browser PDF tools.',
     h1: 'Privacy policy',
     intro: 'PDFShots does not collect your documents. Files you open are processed in your browser and are gone when you close the tab.',
+    updated: '2026-12-20',
+    sections: [
+      ['Your files', ['Files are processed in your browser and are never transmitted to us. We cannot see, store, recover or share them, and we do not use them for any purpose, including training AI models. When you close or reload the tab, the files and any results are cleared from memory.']],
+      ['What your browser stores', ['Your browser’s local storage keeps a few settings on your own device: your language, your light or dark theme and, only if you enter one, your Anthropic API key for AI mode. Nothing else is stored, and you can clear it at any time through your browser’s site settings.']],
+      ['Cookies, analytics and ads', ['PDFShots sets no cookies and loads no analytics, advertising or tracking scripts. There are no accounts, so we hold no names, email addresses or passwords.']],
+      ['Server logs', ['Like almost every website, the web server that delivers the pages keeps standard access logs: IP address, the page requested, browser type and time. They are used only to keep the service secure and working, are never sold or shared, and are deleted automatically after 14 days. These logs never contain your files, because files are never sent to the server.']],
+      ['Third-party services', ['OCR downloads the Tesseract engine and its language data from the jsDelivr CDN the first time you use it; jsDelivr sees a normal download request, not your file. AI mode, if you turn it on with your own key, sends the extracted text to Anthropic under their API terms and privacy policy. On-device translation in Chrome uses the browser’s built-in translator.']],
+      ['Your choices', ['You can use every tool without AI mode, so no text ever leaves your device. If you added an API key, remove it from the tool’s AI settings or clear this site’s data in your browser settings, which also resets your language and theme. Because we hold no account or personal data about you, there is nothing for us to export or delete on request.']],
+      ['Children', ['PDFShots does not knowingly collect personal information from anyone, including children.']],
+      ['Changes to this policy', ['If this policy changes, the new version will be published on this page with a new date.']],
+    ],
   },
 };
 

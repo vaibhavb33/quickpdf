@@ -62,10 +62,10 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function fileIntake(o) {
   const shown = [...new Set(o.exts.map((e) => (e === 'jpeg' ? 'jpg' : e === 'htm' ? 'html' : e).toUpperCase()))];
   o.types = shown.slice(0, 4).join(', ') + ' · ' + t('up.max');
-  const title = h('h3', { class: 'mup-title' }, t(o.multiple ? 'up.title' : 'up.titleOne'));
+  const title = h('h2', { class: 'mup-title' }, t(o.multiple ? 'up.title' : 'up.titleOne'));
   const sub = h('p', { class: 'mup-sub' }, o.types);
   const stack = h('span', { class: 'mup-stack', 'aria-hidden': 'true' });
-  const stage = h('button', { type: 'button', class: 'mup-stage', 'aria-label': t(o.multiple ? 'drop.select' : 'drop.selectOne') },
+  const stage = h('button', { type: 'button', class: 'mup-stage' },
     h('span', { class: 'mup-cloudwrap', html: cloudSvg() }),
     stack,
     h('span', { class: 'mup-hint' }, h('b', {}, t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'up.click' : 'up.tap')), h('small', {}, t('up.orDrop'))));

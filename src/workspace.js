@@ -2,7 +2,8 @@
 import { TOOLS, POPULAR, toolById, catColor, fileMatches, acceptAttr, relatedFor, fileExt } from './registry.js';
 import { t, toolName, toolDesc, getLang } from './i18n.js';
 import { h, formatBytes, downloadBlob, zipFiles, baseName } from './lib/util.js';
-import { FriendlyError, openPdfJs } from './lib/pdf.js';
+// The PDF engine (pdf.js + pdf-lib) loads only once a file is chosen, keeping first page loads light.
+const isFriendly = (e) => !!(e && (e.friendly || e.name === 'FriendlyError'));
 import { HOWTO } from './howto.js';
 import { toolIcon } from './icons.js';
 import { fileIntake } from './intake.js';
@@ -41,7 +42,7 @@ async function loadModule(fn) {
 
 function errMessage(e) {
   if (!e) return t('common.error');
-  if (e instanceof FriendlyError || e.friendly) return e.message;
+  if (isFriendly(e)) return e.message;
   const m = String(e.message || e);
   if (isLoadError(e)) return t('common.loadFail');
   if (/out of memory|allocation failed|RangeError: Array buffer/i.test(m)) return 'Your device ran out of memory for this file. Try a smaller file or fewer pages.';
@@ -72,8 +73,10 @@ export function mountTool(main, tool, { toolCard }) {
   const info = h('section', { class: 'tool-info wrap' },
     h('div', { class: 'tool-about' }, h('p', {}, seo.intro)),
     how ? h('div', { class: 'howto' }, h('h2', {}, en ? `How to use ${sec.name}` : t('common.how')), h('ol', {}, how.steps.map((s) => h('li', {}, s))), how.notes ? h('div', { class: 'how-notes' }, how.notes.map(([a, b]) => h('div', {}, h('h3', {}, a), h('p', {}, b)))) : null) : null,
+    sec.more ? h('div', { class: 'tool-use' }, h('h2', {}, sec.useTitle), h('ul', {}, sec.more.use.map((x) => h('li', {}, x)))) : null,
     h('div', { class: 'tool-why' }, h('h2', {}, sec.whyTitle), h('ul', {}, seo.why.map(([a, b]) => h('li', {}, h('strong', {}, a), h('span', {}, b))))),
-    h('div', { class: 'tool-faq' }, h('h2', {}, sec.faqTitle), h('div', { class: 'faq-list' }, seo.faq.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, a))))),
+    sec.more ? h('div', { class: 'tool-use' }, h('h2', {}, sec.tipsTitle), h('ul', {}, sec.more.tips.map((x) => h('li', {}, x)))) : null,
+    h('div', { class: 'tool-faq' }, h('h2', {}, sec.faqTitle), h('div', { class: 'faq-list' }, sec.faq.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, a))))),
     h('div', { class: 'related' }, h('h2', {}, t('common.related')), h('div', { class: 'grid compact' }, relatedFor(tool.id).map(toolById).filter(Boolean).map((x) => toolCard(x)))));
   main.append(head, area, info);
 
@@ -166,7 +169,7 @@ export function mountTool(main, tool, { toolCard }) {
     try {
       await actionFn();
     } catch (e) {
-      if (!(e instanceof FriendlyError || (e && (e.friendly || e.name === 'FriendlyError')))) console.error(e);
+      if (!isFriendly(e)) console.error(e);
       if (alive) ctx.error(errMessage(e));
     } finally {
       busy = false;
@@ -211,7 +214,7 @@ export function mountTool(main, tool, { toolCard }) {
     toast,
     async pdfDoc(file = files[0]) {
       if (!file._bytes) file._bytes = new Uint8Array(await file.arrayBuffer());
-      if (!file._doc) file._doc = await openPdfJs(file._bytes);
+      if (!file._doc) { const { openPdfJs } = await import('./lib/pdf.js'); file._doc = await openPdfJs(file._bytes); }
       return file._doc;
     },
     async bytes(file = files[0]) {
@@ -242,7 +245,7 @@ export function mountTool(main, tool, { toolCard }) {
       stage.replaceChildren();
       await impl.setup(ctx);
     } catch (e) {
-      if (!(e instanceof FriendlyError || (e && (e.friendly || e.name === 'FriendlyError')))) console.error(e);
+      if (!isFriendly(e)) console.error(e);
       if (!alive) return;
       stage.replaceChildren(h('div', { class: 'note error load-err' }, errMessage(e),
         isLoadError(e) ? h('button', { type: 'button', class: 'btn primary small', onclick: () => location.reload() }, t('common.reload')) : null));

@@ -5,6 +5,8 @@
 import { TOOLS, CATEGORIES, POPULAR, toolById, relatedFor } from '../registry.js';
 import { HOWTO } from '../howto.js';
 import { SITE, PAGES, TOOL_SEO } from './content.js';
+import { TOOL_MORE } from './more.js';
+import { FAQ } from '../pages.js';
 
 // English names, independent of the visitor's language setting.
 import { toolName as trName } from '../i18n.js';
@@ -21,7 +23,8 @@ export const urlFor = (route) => SITE.url + (route ? '/' + route : '/');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const ORG = { '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, url: SITE.url + '/', logo: SITE.url + '/favicon.svg' };
+const OG_IMAGE = SITE.url + '/og-image.png';
+const ORG = { '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, url: SITE.url + '/', logo: SITE.url + '/favicon.svg', image: OG_IMAGE, description: 'Free PDF tools that run in the web browser, so files are never uploaded.' };
 const WEBSITE = { '@type': 'WebSite', '@id': SITE.url + '/#website', name: SITE.name, url: SITE.url + '/', publisher: { '@id': ORG['@id'] }, inLanguage: 'en' };
 
 function crumbs(items) {
@@ -34,17 +37,18 @@ export function headFor(route) {
   const url = urlFor(route);
   if (!route) {
     const app = {
-      '@type': 'WebApplication', '@id': SITE.url + '/#app', name: SITE.name, url: SITE.url + '/', description: SITE.desc,
+      '@type': 'WebApplication', '@id': SITE.url + '/#app', name: SITE.name, url: SITE.url + '/', description: SITE.desc, image: OG_IMAGE,
       applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (runs in a web browser)', browserRequirements: 'Requires a modern web browser with JavaScript',
       isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': ORG['@id'] },
       featureList: POPULAR.map(nameOf),
     };
     const list = { '@type': 'ItemList', name: 'PDF tools', itemListElement: POPULAR.map((id, i) => ({ '@type': 'ListItem', position: i + 1, name: nameOf(id), url: urlFor(id) })) };
-    return { title: SITE.title, desc: SITE.desc, url, ld: [ORG, WEBSITE, app, list] };
+    return { title: SITE.title, desc: SITE.desc, url, ld: [ORG, WEBSITE, app, list, faqLd(FAQ)] };
   }
   if (PAGES[route]) {
     const p = PAGES[route];
-    const page = { '@type': 'WebPage', name: p.h1, url, description: p.desc, isPartOf: { '@id': WEBSITE['@id'] } };
+    const page = { '@type': route === 'privacy' ? 'WebPage' : route === 'tools' ? 'CollectionPage' : 'AboutPage', name: p.h1, url, description: p.desc, isPartOf: { '@id': WEBSITE['@id'] }, about: { '@id': ORG['@id'] }, inLanguage: 'en' };
+    if (p.updated) page.dateModified = p.updated;
     return { title: p.title, desc: p.desc, url, ld: [ORG, page, crumbs([['Home', ''], [p.h1, route]])] };
   }
   const tool = toolById(route);
@@ -53,12 +57,12 @@ export function headFor(route) {
   const name = nameOf(route);
   const how = HOWTO[route];
   const app = {
-    '@type': 'WebApplication', name: `${name} – ${SITE.name}`, url, description: s.desc,
+    '@type': 'WebApplication', name: `${name} – ${SITE.name}`, url, description: s.desc, image: OG_IMAGE,
     applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (runs in a web browser)',
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: s.why.map(([a]) => a), keywords: s.kw.join(', '), publisher: { '@id': ORG['@id'] }, isPartOf: { '@id': WEBSITE['@id'] },
   };
-  const ld = [ORG, app, crumbs([['Home', ''], ['All tools', 'tools'], [name, route]]), faqLd(s.faq)];
+  const ld = [ORG, app, crumbs([['Home', ''], ['All tools', 'tools'], [name, route]]), faqLd(toolSections(route).faq)];
   if (how) ld.push({ '@type': 'HowTo', name: `How to use ${name}`, description: s.lead, tool: { '@type': 'HowToTool', name: `${SITE.name} ${name}` }, step: how.steps.map((x, i) => ({ '@type': 'HowToStep', position: i + 1, text: x })) });
   return { title: s.title, desc: s.desc, url, ld };
 }
@@ -99,6 +103,10 @@ export function toolSections(id) {
     // 'Merge PDF files online' -> 'Why use PDFShots to merge PDF files online' (acronyms such as PDF keep their case).
     whyTitle: `Why use ${SITE.name} to ${/^[A-Z][a-z]/.test(s.h1) ? s.h1[0].toLowerCase() + s.h1.slice(1) : s.h1}`,
     faqTitle: `${name}: frequently asked questions`,
+    useTitle: `When to use ${name}`,
+    tipsTitle: `Tips for better results`,
+    more: TOOL_MORE[id],
+    faq: [...s.faq, ...(TOOL_MORE[id] ? TOOL_MORE[id].faq : [])],
   };
 }
 
@@ -109,7 +117,8 @@ export function bodyFor(route) {
 <p>${esc(SITE.intro)}</p>
 <h2>Why PDFShots is different</h2>
 <ul><li><strong>No upload:</strong> files are processed on your device, not on a server.</li><li><strong>No sign-up:</strong> every tool works without an account.</li><li><strong>No watermark or daily limit:</strong> use any tool as often as you need.</li><li><strong>34 tools:</strong> merge, split, compress, convert, edit, sign, protect, OCR and AI tools.</li></ul>
-${groups}`);
+${groups}
+<h2>Frequently asked questions</h2>${FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`);
   }
   if (route === 'tools') {
     const p = PAGES.tools;
@@ -118,18 +127,22 @@ ${groups}`);
   }
   if (PAGES[route]) {
     const p = PAGES[route];
-    return shell(`<h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p><p>Start with a popular tool: ${POPULAR.slice(0, 6).map(link).join(', ')}.</p>`);
+    const steps = p.steps ? `<ol>${p.steps.map(([a, b]) => `<li><strong>${esc(a)}:</strong> ${esc(b)}</li>`).join('')}</ol>` : '';
+    const prose = p.sections.map(([t, ps]) => `<h2>${esc(t)}</h2>${ps.map((x) => `<p>${esc(x)}</p>`).join('')}`).join('');
+    return shell(`<h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p>${p.updated ? `<p>Last updated: ${p.updated}</p>` : ''}${steps}${prose}<p>Start with a popular tool: ${POPULAR.slice(0, 6).map(link).join(', ')}.</p>`);
   }
-  const { s, name, whyTitle, faqTitle } = toolSections(route);
+  const { s, name, whyTitle, faqTitle, useTitle, tipsTitle, more, faq } = toolSections(route);
   const how = HOWTO[route];
   return shell(`<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">All tools</a> / ${esc(name)}</nav>
 <h1>${esc(s.h1)}</h1>
 <p>${esc(s.lead)}</p>
 <p>${esc(s.intro)}</p>
-${how ? `<h2>How to use ${esc(name)}</h2><ol>${how.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+${how ? `<h2>How to use ${esc(name)}</h2><ol>${how.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>${(how.notes || []).map(([a, b]) => `<h3>${esc(a)}</h3><p>${esc(b)}</p>`).join('')}` : ''}
+${more ? `<h2>${esc(useTitle)}</h2><ul>${more.use.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 <h2>${esc(whyTitle)}</h2><ul>${s.why.map(([a, b]) => `<li><strong>${esc(a)}:</strong> ${esc(b)}</li>`).join('')}</ul>
-<h2>${esc(faqTitle)}</h2>${s.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
-<h2>Related tools</h2><ul>${relatedFor(route).map((x) => `<li>${link(x)}</li>`).join('')}</ul>`);
+${more ? `<h2>${esc(tipsTitle)}</h2><ul>${more.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+<h2>${esc(faqTitle)}</h2>${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+<h2>Related tools</h2><ul>${relatedFor(route).map((x) => `<li>${link(x)}: ${esc(TOOL_SEO[x].lead)}</li>`).join('')}</ul>`);
 }
 
 // ---------- discovery files ----------

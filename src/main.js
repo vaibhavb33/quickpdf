@@ -112,14 +112,14 @@ document.addEventListener('click', (e) => {
 });
 
 function footer() {
-  const col = (title, ids) => h('div', { class: 'foot-col' }, h('h4', {}, title), ids.map((id) => h('a', { href: '/' + id }, toolName(id))));
+  const col = (title, ids) => h('div', { class: 'foot-col' }, h('h2', {}, title), ids.map((id) => h('a', { href: '/' + id }, toolName(id))));
   return h('footer', { class: 'site-footer' },
     h('div', { class: 'wrap foot' },
       h('div', { class: 'foot-brand' }, logo(), h('p', {}, t('footer.tag'))),
       col(t('cat.pages'), ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf']),
       col(t('cat.convert'), ['pdf-to-word', 'word-to-pdf', 'pdf-to-jpg', 'jpg-to-pdf']),
       col(t('cat.edit'), ['edit-pdf', 'sign-pdf', 'compress-pdf', 'protect-pdf']),
-      h('div', { class: 'foot-col' }, h('h4', {}, 'PDFShots'),
+      h('div', { class: 'foot-col' }, h('h2', {}, 'PDFShots'),
         h('a', { href: '/tools' }, t('footer.tools')),
         h('a', { href: '/security' }, t('footer.security')),
         h('a', { href: '/privacy' }, t('footer.privacy')))),
@@ -211,7 +211,7 @@ function directory({ withSearch = false, input = null } = {}) {
 function homeDrop() {
   const fileInput = h('input', { type: 'file', multiple: true, hidden: true, accept: '.pdf,.docx,.xlsx,.xls,.csv,.pptx,.jpg,.jpeg,.png,.webp,.gif,.bmp,.html,.htm' });
   const suggest = h('div', { class: 'suggest', hidden: true });
-  const zone = h('div', { class: 'dropzone big', tabindex: '0', role: 'button', 'aria-label': t('drop.select') },
+  const zone = h('div', { class: 'dropzone big', tabindex: '0', role: 'button' },
     h('span', { class: 'dz-icon', html: ICON.upload }),
     h('strong', { class: 'dz-title' }, t('drop.title')),
     h('span', { class: 'muted' }, t('drop.formats')),
