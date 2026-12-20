@@ -48,6 +48,13 @@ export default defineConfig({
     // Lower newer syntax (class static blocks and similar) for Safari 15+ and Chrome 92+.
     target: ['es2021', 'safari15', 'chrome92', 'firefox90', 'edge92'],
     chunkSizeWarningLimit: 4000,
+    rollupOptions: {
+      output: {
+        // Emit the pdf.js worker as .js: some servers (nginx's default types) send .mjs as a
+        // download, which browsers refuse to run as a module.
+        assetFileNames: (a) => (/\.mjs$/.test(a.names?.[0] || a.name || '') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
+      },
+    },
   },
   optimizeDeps: {
     // Pre-bundle everything a tool may load later, so opening a tool never makes the dev
