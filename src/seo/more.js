@@ -37,7 +37,7 @@ export const TOOL_MORE = {
       ['Can I extract pages from a protected PDF?', 'If it has an open password, unlock it first with Unlock PDF using that password.']]),
   'rotate-pdf': M(
     ['Fix scanned pages that are sideways or upside down.', 'Turn landscape tables or drawings so they read correctly on screen.', 'Prepare a document for printing where some pages are in a different orientation.', 'Correct phone photos converted to PDF in the wrong direction.'],
-    ['Rotate all pages with one click, then fix single exceptions with the arrows on their thumbnails.', 'Rotation is set in 90° steps, which keeps the page content untouched.', 'If a page is only slightly crooked (a skewed scan), rotation will not straighten it; rescanning gives the best result.'],
+    ['Rotate all pages with one click, then fix single exceptions with the arrows on their thumbnails, and click Rotate & save PDF.', 'Rotation is set in 90° steps, which keeps the page content untouched.', 'If a page is only slightly crooked (a skewed scan), rotation will not straighten it; rescanning gives the best result.'],
     [['How do I rotate only one page in a PDF?', 'Use the rotate arrow on that page’s thumbnail, then click Save PDF.'],
       ['Can I rotate a PDF on my phone and save it?', 'Yes. The rotation is written into the downloaded file, so it stays correct when you open it in any app.']]),
   'compress-pdf': M(
@@ -109,7 +109,7 @@ export const TOOL_MORE = {
       ['Will it open in Keynote?', 'Yes. Keynote, Google Slides and LibreOffice Impress all open .pptx files.']]),
   'pdf-to-excel': M(
     ['Get bank or card statement transactions into a spreadsheet.', 'Reuse figures from a financial report or invoice.', 'Move a price list or inventory table out of a PDF.', 'Analyse tables from a research paper.'],
-    ['Works best with PDFs that have selectable text; for scans, run OCR PDF first.', 'Each PDF page becomes its own sheet, so long tables may need to be joined in Excel.', 'Check number formats after converting, especially dates and currencies.'],
+    ['Works best with PDFs that have selectable text; for scans, run OCR PDF first.', 'For a table that runs over several pages, choose “All pages in one sheet” so the rows stay together.', 'Check number formats after converting, especially dates and currencies.'],
     [['Can I convert a bank statement PDF to Excel?', 'Yes, if the statement has selectable text. The transactions are placed into rows and columns, and the file never leaves your device.'],
       ['Does it work with Google Sheets?', 'Yes. Upload the .xlsx file to Google Sheets to open it.']]),
   'pdf-to-pdfa': M(

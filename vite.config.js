@@ -15,7 +15,10 @@ function prerender() {
     async closeBundle() {
       // Imported here, after the build, so the app's modules load in Node only for this step.
       const { ROUTES, headTags, bodyFor } = await import('./src/seo/render.js');
-      const { sitemapXml, llmsTxt } = await import('./src/seo/render.js');
+      const { sitemapXml, llmsTxt, shell } = await import('./src/seo/render.js');
+      const { blogIndexHtml, blogPostHtml } = await import('./src/blog/page.js');
+      const body = (route) => route === 'blog' ? shell(blogIndexHtml()) : route.startsWith('blog/') ? shell(blogPostHtml(route.slice(5))) : bodyFor(route);
+      fs.mkdirSync(path.join(outDir, 'blog'), { recursive: true });
       const base = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
       // Remove the per-page tags from the built page; headTags() writes them for each route.
       const stripped = base
@@ -23,12 +26,13 @@ function prerender() {
         .replace(/\s*<meta name="description"[^>]*>/, '')
         .replace(/\s*<link rel="canonical"[^>]*>/, '')
         .replace(/\s*<meta property="og:(url|title|description)"[^>]*>/g, '')
-        .replace(/\s*<meta name="twitter:(title|description)"[^>]*>/g, '')
+        .replace(/\s*<meta name="twitter:(title|description|image|image:alt)"[^>]*>/g, '')
+        .replace(/\s*<meta property="og:(type|image|image:type|image:width|image:height|image:alt)"[^>]*>/g, '')
         .replace(/\s*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/, '');
       const page = (route, robots) => stripped
         .replace('<meta name="robots" content="index, follow" />', `<meta name="robots" content="${robots}" />`)
         .replace(/(<meta name="viewport"[^>]*>)/, `$1\n  ${headTags(route)}`)
-        .replace('<div id="app"></div>', `<div id="app">${bodyFor(route)}</div>`);
+        .replace('<div id="app"></div>', `<div id="app">${body(route)}</div>`);
       for (const route of ROUTES) fs.writeFileSync(path.join(outDir, (route || 'index') + '.html'), page(route, 'index, follow'));
       // Vercel serves 404.html with a 404 status for unknown paths; the app shows its not-found page.
       fs.writeFileSync(path.join(outDir, '404.html'), stripped.replace('<meta name="robots" content="index, follow" />', '<meta name="robots" content="noindex" />').replace(/(<meta name="viewport"[^>]*>)/, '$1\n  <title>Page not found – PDFShots</title>'));

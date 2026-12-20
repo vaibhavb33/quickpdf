@@ -36,7 +36,7 @@ export function startRouter(render) {
     if (url.pathname === location.pathname && url.hash) return; // in-page anchors such as the skip link
     if (/\.[a-z0-9]+$/i.test(url.pathname)) return; // files such as /llms.txt
     e.preventDefault();
-    go(url.pathname + url.search);
+    go(url.pathname + url.search + url.hash);
   });
   window.addEventListener('popstate', () => {
     if (!allowed()) { history.pushState(null, '', lastPath); return; }

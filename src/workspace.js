@@ -9,7 +9,7 @@ import { toolIcon } from './icons.js';
 import { fileIntake } from './intake.js';
 import { go } from './nav.js';
 import { TOOL_SEO } from './seo/content.js';
-import { toolSections } from './seo/render.js';
+import { toolSections, guidesFor } from './seo/render.js';
 
 
 const MAX = 100 * 1024 * 1024;
@@ -77,6 +77,7 @@ export function mountTool(main, tool, { toolCard }) {
     h('div', { class: 'tool-why' }, h('h2', {}, sec.whyTitle), h('ul', {}, seo.why.map(([a, b]) => h('li', {}, h('strong', {}, a), h('span', {}, b))))),
     sec.more ? h('div', { class: 'tool-use' }, h('h2', {}, sec.tipsTitle), h('ul', {}, sec.more.tips.map((x) => h('li', {}, x)))) : null,
     h('div', { class: 'tool-faq' }, h('h2', {}, sec.faqTitle), h('div', { class: 'faq-list' }, sec.faq.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, a))))),
+    guidesFor(tool.id).length ? h('div', { class: 'tool-use tool-guides' }, h('h2', {}, `Guides for ${sec.name}`), h('ul', {}, guidesFor(tool.id).map((p) => h('li', {}, h('a', { href: '/blog/' + p.slug }, p.h1))))) : null,
     h('div', { class: 'related' }, h('h2', {}, t('common.related')), h('div', { class: 'grid compact' }, relatedFor(tool.id).map(toolById).filter(Boolean).map((x) => toolCard(x)))));
   main.append(head, area, info);
 

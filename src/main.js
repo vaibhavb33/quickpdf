@@ -8,7 +8,8 @@ import { h, $, $$, formatBytes } from './lib/util.js';
 import { mountTool, setHandoff } from './workspace.js';
 import { FAQ, securityPage, privacyPage } from './pages.js';
 import { go, routeOf, startRouter } from './nav.js';
-import { headFor } from './seo/render.js';
+import { headFor, OG_IMAGE, OG_ALT, HOME_GUIDES } from './seo/render.js';
+import { postBySlug } from './blog/meta.js';
 import { SITE } from './seo/content.js';
 
 const app = document.getElementById('app');
@@ -102,7 +103,8 @@ function header() {
       h('nav', { class: 'main-nav', 'aria-label': 'Main' },
         ['merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf'].map((id) => h('a', { href: '/' + id, class: 'nav-btn' + (routeOf() === id ? ' on' : '') }, toolName(id))),
         megaMenu(t('nav.convert'), ['to', 'from']),
-        megaMenu(t('nav.all'), CATEGORIES.map((c) => c.id))),
+        megaMenu(t('nav.all'), CATEGORIES.map((c) => c.id)),
+        h('a', { href: '/blog', class: 'nav-btn' + (routeOf() === 'blog' || routeOf().startsWith('blog/') ? ' on' : '') }, 'Guides')),
       h('div', { class: 'hdr-actions' }, searchBtn, langWrap, themeBtn, menuBtn)));
 }
 
@@ -121,11 +123,12 @@ function footer() {
       col(t('cat.edit'), ['edit-pdf', 'sign-pdf', 'compress-pdf', 'protect-pdf']),
       h('div', { class: 'foot-col' }, h('h2', {}, 'PDFShots'),
         h('a', { href: '/tools' }, t('footer.tools')),
+        h('a', { href: '/blog' }, 'PDF guides'),
         h('a', { href: '/security' }, t('footer.security')),
         h('a', { href: '/privacy' }, t('footer.privacy')))),
     h('div', { class: 'wrap foot-base' },
       h('span', {}, `© ${new Date().getFullYear()} PDFShots`),
-      h('span', {}, 'Built with PDF.js, pdf-lib, qpdf and Tesseract')));
+      h('span', { class: 'foot-love', html: 'Built with <span class="heart" role="img" aria-label="love">♥</span> for files that stay yours' })));
 }
 
 // ---------- search modal ----------
@@ -288,6 +291,9 @@ function home() {
           h('li', {}, h('b', {}, 'Local processing'), h('span', {}, 'Every tool, including Office conversion, passwords and OCR, runs on your device.')),
           h('li', {}, h('b', {}, 'Nothing stored'), h('span', {}, 'Close the tab and everything is gone. There is no server copy to delete.')),
           h('li', {}, h('b', {}, 'Honest limits'), h('span', {}, 'When a conversion is approximate, the tool tells you instead of handing back a broken file.'))))),
+    h('section', { class: 'home-guides wrap' },
+      h('div', { class: 'sec-head' }, h('h2', {}, 'PDF guides'), h('a', { href: '/blog', class: 'link' }, 'All PDF guides')),
+      h('ul', { class: 'hg-list' }, HOME_GUIDES.map((s) => h('li', {}, h('a', { href: '/blog/' + s }, postBySlug(s).h1))))),
     h('section', { class: 'faq wrap' },
       h('div', { class: 'sec-head center' }, h('h2', {}, t('faq.title'))),
       h('div', { class: 'faq-list' }, FAQ.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, a))))));
@@ -308,12 +314,17 @@ function applyHead(route) {
   setMeta('meta[property="og:description"]', 'content', m.desc);
   setMeta('meta[name="twitter:title"]', 'content', m.title);
   setMeta('meta[name="twitter:description"]', 'content', m.desc);
+  setMeta('meta[property="og:type"]', 'content', m.type || 'website');
+  for (const [sel, val] of [['meta[property="og:image"]', m.image || OG_IMAGE], ['meta[name="twitter:image"]', m.image || OG_IMAGE], ['meta[property="og:image:alt"]', m.imageAlt || OG_ALT], ['meta[name="twitter:image:alt"]', m.imageAlt || OG_ALT]]) setMeta(sel, 'content', val);
   let ld = document.getElementById('ld-page');
   if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'ld-page'; document.head.append(ld); }
   ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': m.ld });
 }
 
 let currentCleanup = null;
+// The pre-rendered guide markup, kept so the first paint isn't cleared and redrawn (no layout shift).
+const PRE = { route: routeOf(), html: document.querySelector('#app .blog, #app article.post')?.outerHTML };
+
 function render() {
   if (currentCleanup) { try { currentCleanup(); } catch { /* ignore */ } currentCleanup = null; }
   const route = routeOf();
@@ -324,6 +335,16 @@ function render() {
   else if (route === 'tools') {
     main = h('main', { id: 'main' }, h('section', { class: 'page-hero wrap' }, h('h1', {}, t('nav.all')), h('p', { class: 'lede' }, t('tools.sub'))), directory({ withSearch: true }));
     setTitle(t('nav.all'));
+  } else if (route === 'blog' || (route.startsWith('blog/') && postBySlug(route.slice(5)))) {
+    main = h('main', { id: 'main', class: 'blog-main', 'aria-busy': 'true' });
+    if (PRE.html && PRE.route === route) { main.innerHTML = PRE.html; main.removeAttribute('aria-busy'); PRE.html = null; }
+    else import('./blog/page.js').then((b) => {
+      if (routeOf() !== route) return;
+      main.innerHTML = route === 'blog' ? b.blogIndexHtml() : b.blogPostHtml(route.slice(5));
+      main.removeAttribute('aria-busy');
+      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    }).catch(() => { main.innerHTML = '<p class="wrap">This guide could not load. Check your connection and try again.</p>'; });
   } else if (route === 'security') { main = securityPage(); setTitle('Security'); }
   else if (route === 'privacy') { main = privacyPage(); setTitle('Privacy'); }
   else if (toolById(route)) {

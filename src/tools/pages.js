@@ -5,6 +5,9 @@ import { openPdfLib, renderThumb, savePdf, FriendlyError } from '../lib/pdf.js';
 import { segmented, number, text, checkbox, note } from '../ui.js';
 import { pageGrid, fileList, docFor, bytesFor, stageBar, pdfOut } from './common.js';
 
+/** "1 page", "3 pages". */
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 const libCache = new WeakMap();
 async function libFor(file) {
   if (!libCache.has(file)) libCache.set(file, openPdfLib(await bytesFor(file), { ignoreEncryption: false }));
@@ -88,7 +91,7 @@ export const mergePdf = {
     const countEl = h('span', { class: 'stage-title' });
     const list = fileList(ctx, {
       thumb: async (f) => renderThumb(await docFor(f), 1, 90),
-      sub: async (f) => `${(await docFor(f)).numPages} pages`,
+      sub: async (f) => plural((await docFor(f)).numPages, "page"),
       onChange: () => {
         countEl.textContent = `${ctx.files.length} files`;
         ctx.setActionEnabled(ctx.files.length >= 2);
@@ -111,7 +114,7 @@ export const mergePdf = {
         entries.push(...ents);
       }
       const bytes = await buildFromEntries(entries, (p) => ctx.progress(p, 'Merging pages…'));
-      ctx.done([pdfOut(bytes, 'merged.pdf')], { summary: `${ctx.files.length} files, ${entries.filter((e) => !e.blank).length} pages.` });
+      ctx.done([pdfOut(bytes, 'merged.pdf')], { summary: `${plural(ctx.files.length, "file")}, ${plural(entries.filter((e) => !e.blank).length, "page")}.` });
     });
     ctx.setActionEnabled(ctx.files.length >= 2);
   },
@@ -126,7 +129,7 @@ export const splitPdf = {
     const entries = await entriesFor(f);
     const grid = pageGrid(entries, {});
     ctx.onCleanup(() => grid.destroy());
-    ctx.stage.append(stageBar([h('span', { class: 'stage-title' }, `${f.name} · ${n} pages`)], []), grid.el);
+    ctx.stage.append(stageBar([h('span', { class: 'stage-title' }, `${f.name} · ${plural(n, "page")}`)], []), grid.el);
 
     const rangesBox = text('Page ranges (each range becomes a file)', n > 1 ? `1-${Math.ceil(n / 2)}, ${Math.ceil(n / 2) + 1}-${n}` : '1', { hint: 'Example: 1-3, 4-6, 7' });
     const everyBox = number('Pages per file', Math.min(2, n), { min: 1, max: n });
@@ -176,7 +179,7 @@ function arrangeTool({ multi, rotate, del, insert, label, extraBar, suffix, noRe
       const info = h('span', { class: 'stage-title' });
       const update = () => {
         const live = entries.filter((e) => !e.deleted);
-        info.textContent = `${live.length} pages` + (multi && ctx.files.length > 1 ? ` from ${ctx.files.length} files` : '');
+        info.textContent = plural(live.length, "page") + (multi && ctx.files.length > 1 ? ` from ${ctx.files.length} files` : '');
         ctx.setActionEnabled(live.length > 0);
       };
       const mount = () => {
