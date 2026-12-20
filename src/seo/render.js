@@ -1,0 +1,161 @@
+// Head tags, structured data and static HTML for every page.
+// Used in two places, so search engines and people see the same content:
+//  - at build time (vite.config.js) to write dist/<route>/index.html for crawlers that don't run JavaScript;
+//  - in the app (main.js) to keep <title>, meta tags and JSON-LD in step with the current page.
+import { TOOLS, CATEGORIES, POPULAR, toolById, relatedFor } from '../registry.js';
+import { HOWTO } from '../howto.js';
+import { SITE, PAGES, TOOL_SEO } from './content.js';
+
+// English names, independent of the visitor's language setting.
+import { toolName as trName } from '../i18n.js';
+const NAMES = {};
+const nameOf = (id) => NAMES[id] || (NAMES[id] = trName(id));
+
+export const CAT_LABEL = {
+  pages: 'Pages & Merge', optimize: 'Compress & Repair', to: 'Convert to PDF', from: 'Convert from PDF',
+  edit: 'Edit & Annotate', secure: 'Sign & Protect', ai: 'AI & Text',
+};
+
+export const ROUTES = ['', 'tools', 'security', 'privacy', ...TOOLS.map((t) => t.id)];
+export const urlFor = (route) => SITE.url + (route ? '/' + route : '/');
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const ORG = { '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, url: SITE.url + '/', logo: SITE.url + '/favicon.svg' };
+const WEBSITE = { '@type': 'WebSite', '@id': SITE.url + '/#website', name: SITE.name, url: SITE.url + '/', publisher: { '@id': ORG['@id'] }, inLanguage: 'en' };
+
+function crumbs(items) {
+  return { '@type': 'BreadcrumbList', itemListElement: items.map(([name, route], i) => ({ '@type': 'ListItem', position: i + 1, name, item: urlFor(route) })) };
+}
+const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+
+/** Title, description, canonical URL and JSON-LD for a route. */
+export function headFor(route) {
+  const url = urlFor(route);
+  if (!route) {
+    const app = {
+      '@type': 'WebApplication', '@id': SITE.url + '/#app', name: SITE.name, url: SITE.url + '/', description: SITE.desc,
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (runs in a web browser)', browserRequirements: 'Requires a modern web browser with JavaScript',
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': ORG['@id'] },
+      featureList: POPULAR.map(nameOf),
+    };
+    const list = { '@type': 'ItemList', name: 'PDF tools', itemListElement: POPULAR.map((id, i) => ({ '@type': 'ListItem', position: i + 1, name: nameOf(id), url: urlFor(id) })) };
+    return { title: SITE.title, desc: SITE.desc, url, ld: [ORG, WEBSITE, app, list] };
+  }
+  if (PAGES[route]) {
+    const p = PAGES[route];
+    const page = { '@type': 'WebPage', name: p.h1, url, description: p.desc, isPartOf: { '@id': WEBSITE['@id'] } };
+    return { title: p.title, desc: p.desc, url, ld: [ORG, page, crumbs([['Home', ''], [p.h1, route]])] };
+  }
+  const tool = toolById(route);
+  if (!tool) return null;
+  const s = TOOL_SEO[route];
+  const name = nameOf(route);
+  const how = HOWTO[route];
+  const app = {
+    '@type': 'WebApplication', name: `${name} – ${SITE.name}`, url, description: s.desc,
+    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (runs in a web browser)',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: s.why.map(([a]) => a), keywords: s.kw.join(', '), publisher: { '@id': ORG['@id'] }, isPartOf: { '@id': WEBSITE['@id'] },
+  };
+  const ld = [ORG, app, crumbs([['Home', ''], ['All tools', 'tools'], [name, route]]), faqLd(s.faq)];
+  if (how) ld.push({ '@type': 'HowTo', name: `How to use ${name}`, description: s.lead, tool: { '@type': 'HowToTool', name: `${SITE.name} ${name}` }, step: how.steps.map((x, i) => ({ '@type': 'HowToStep', position: i + 1, text: x })) });
+  return { title: s.title, desc: s.desc, url, ld };
+}
+
+/** <head> tags that change per page (the rest of index.html stays as built). */
+export function headTags(route) {
+  const m = headFor(route);
+  const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': m.ld }).replace(/</g, '\\u003c');
+  return [
+    `<title>${esc(m.title)}</title>`,
+    `<meta name="description" content="${esc(m.desc)}" />`,
+    `<link rel="canonical" href="${m.url}" />`,
+    `<meta property="og:url" content="${m.url}" />`,
+    `<meta property="og:title" content="${esc(m.title)}" />`,
+    `<meta property="og:description" content="${esc(m.desc)}" />`,
+    `<meta name="twitter:title" content="${esc(m.title)}" />`,
+    `<meta name="twitter:description" content="${esc(m.desc)}" />`,
+    `<script type="application/ld+json" id="ld-page">${graph}</script>`,
+  ].join('\n  ');
+}
+
+// ---------- static page bodies (shown until the app starts, and to crawlers) ----------
+const link = (id) => `<a href="/${id}">${esc(nameOf(id))}</a>`;
+
+function shell(main) {
+  const nav = ['merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf', 'pdf-to-word', 'sign-pdf'].map(link).join(' ');
+  const foot = CATEGORIES.map((c) => `<div><h2>${esc(CAT_LABEL[c.id])}</h2><ul>${TOOLS.filter((t) => t.cat === c.id).map((t) => `<li>${link(t.id)}</li>`).join('')}</ul></div>`).join('');
+  return `<header class="pre-head"><a href="/" class="pre-logo">${SITE.name}</a><nav aria-label="Main">${nav} <a href="/tools">All tools</a></nav></header>
+<main id="main" class="pre-main">${main}</main>
+<footer class="pre-foot"><nav aria-label="All tools">${foot}</nav><p><a href="/security">How it works</a> · <a href="/privacy">Privacy</a> · © ${SITE.name}</p></footer>`;
+}
+
+export function toolSections(id) {
+  const s = TOOL_SEO[id];
+  const name = nameOf(id);
+  return {
+    s, name,
+    // 'Merge PDF files online' -> 'Why use PDFShots to merge PDF files online' (acronyms such as PDF keep their case).
+    whyTitle: `Why use ${SITE.name} to ${/^[A-Z][a-z]/.test(s.h1) ? s.h1[0].toLowerCase() + s.h1.slice(1) : s.h1}`,
+    faqTitle: `${name}: frequently asked questions`,
+  };
+}
+
+export function bodyFor(route) {
+  if (!route) {
+    const groups = CATEGORIES.map((c) => `<section><h2>${esc(CAT_LABEL[c.id])}</h2><ul>${TOOLS.filter((t) => t.cat === c.id).map((t) => `<li>${link(t.id)}: ${esc(TOOL_SEO[t.id].lead)}</li>`).join('')}</ul></section>`).join('');
+    return shell(`<h1>Every PDF tool you need, working right in your browser</h1>
+<p>${esc(SITE.intro)}</p>
+<h2>Why PDFShots is different</h2>
+<ul><li><strong>No upload:</strong> files are processed on your device, not on a server.</li><li><strong>No sign-up:</strong> every tool works without an account.</li><li><strong>No watermark or daily limit:</strong> use any tool as often as you need.</li><li><strong>34 tools:</strong> merge, split, compress, convert, edit, sign, protect, OCR and AI tools.</li></ul>
+${groups}`);
+  }
+  if (route === 'tools') {
+    const p = PAGES.tools;
+    const groups = CATEGORIES.map((c) => `<section><h2>${esc(CAT_LABEL[c.id])}</h2><ul>${TOOLS.filter((t) => t.cat === c.id).map((t) => `<li>${link(t.id)}: ${esc(TOOL_SEO[t.id].lead)}</li>`).join('')}</ul></section>`).join('');
+    return shell(`<h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p>${groups}`);
+  }
+  if (PAGES[route]) {
+    const p = PAGES[route];
+    return shell(`<h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p><p>Start with a popular tool: ${POPULAR.slice(0, 6).map(link).join(', ')}.</p>`);
+  }
+  const { s, name, whyTitle, faqTitle } = toolSections(route);
+  const how = HOWTO[route];
+  return shell(`<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">All tools</a> / ${esc(name)}</nav>
+<h1>${esc(s.h1)}</h1>
+<p>${esc(s.lead)}</p>
+<p>${esc(s.intro)}</p>
+${how ? `<h2>How to use ${esc(name)}</h2><ol>${how.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+<h2>${esc(whyTitle)}</h2><ul>${s.why.map(([a, b]) => `<li><strong>${esc(a)}:</strong> ${esc(b)}</li>`).join('')}</ul>
+<h2>${esc(faqTitle)}</h2>${s.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+<h2>Related tools</h2><ul>${relatedFor(route).map((x) => `<li>${link(x)}</li>`).join('')}</ul>`);
+}
+
+// ---------- discovery files ----------
+export function sitemapXml(date) {
+  const pri = (r) => (!r ? '1.0' : POPULAR.slice(0, 8).includes(r) ? '0.9' : PAGES[r] ? (r === 'tools' ? '0.8' : '0.3') : '0.7');
+  const rows = ROUTES.map((r) => `  <url><loc>${urlFor(r)}</loc><lastmod>${date}</lastmod><priority>${pri(r)}</priority></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
+}
+
+export function llmsTxt() {
+  const groups = CATEGORIES.map((c) => `## ${CAT_LABEL[c.id]}\n\n${TOOLS.filter((t) => t.cat === c.id).map((t) => `- [${nameOf(t.id)}](${urlFor(t.id)}): ${TOOL_SEO[t.id].lead}`).join('\n')}`).join('\n\n');
+  return `# ${SITE.name}
+
+> ${SITE.intro}
+
+Key facts:
+- Price: free. No account, no watermark, no daily limit.
+- Privacy: files are processed locally in the browser with pdf.js, pdf-lib, qpdf (WebAssembly) and Tesseract OCR. Files are not uploaded to a server.
+- Limits: files up to 100 MB each; the practical limit is the device's memory.
+- Optional AI: Summarize, Chat and Translate can use Claude with the visitor's own Anthropic API key; text then goes directly from the browser to Anthropic.
+
+${groups}
+
+## About
+
+- [How it works and security](${urlFor('security')}): what happens to a file when you use a tool
+- [Privacy policy](${urlFor('privacy')})
+`;
+}

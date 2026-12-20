@@ -1,11 +1,14 @@
 // The shared tool page: upload -> work area (stage + options) -> result.
 import { TOOLS, POPULAR, toolById, catColor, fileMatches, acceptAttr, relatedFor, fileExt } from './registry.js';
-import { t, toolName, toolDesc } from './i18n.js';
+import { t, toolName, toolDesc, getLang } from './i18n.js';
 import { h, formatBytes, downloadBlob, zipFiles, baseName } from './lib/util.js';
 import { FriendlyError, openPdfJs } from './lib/pdf.js';
 import { HOWTO } from './howto.js';
 import { toolIcon } from './icons.js';
 import { fileIntake } from './intake.js';
+import { go } from './nav.js';
+import { TOOL_SEO } from './seo/content.js';
+import { toolSections } from './seo/render.js';
 
 
 const MAX = 100 * 1024 * 1024;
@@ -51,19 +54,26 @@ export function mountTool(main, tool, { toolCard }) {
   let mod = null;
   let cleanupFns = [];
   const color = catColor(tool.cat);
+  // Search content is written in English; other languages keep their translated name and blurb.
+  const en = getLang() === 'en';
+  const seo = TOOL_SEO[tool.id];
+  const sec = toolSections(tool.id);
 
   const head = h('section', { class: 'tool-head', style: { '--c': color } },
     h('div', { class: 'wrap' },
       h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' },
-        h('a', { href: '#/' }, t('common.home')), h('span', {}, '/'), h('a', { href: '#/tools' }, t('common.allTools')), h('span', {}, '/'), h('span', { 'aria-current': 'page' }, toolName(tool.id))),
+        h('a', { href: '/' }, t('common.home')), h('span', {}, '/'), h('a', { href: '/tools' }, t('common.allTools')), h('span', {}, '/'), h('span', { 'aria-current': 'page' }, toolName(tool.id))),
       h('div', { class: 'th-row' },
         toolIcon(tool, 'lg'),
-        h('h1', {}, toolName(tool.id)),
-        h('p', { class: 'th-desc' }, toolDesc(tool.id)))));
+        h('h1', {}, en ? seo.h1 : toolName(tool.id)),
+        h('p', { class: 'th-desc' }, en ? seo.lead : toolDesc(tool.id)))));
   const area = h('section', { class: 'tool-area wrap' });
   const how = HOWTO[tool.id];
   const info = h('section', { class: 'tool-info wrap' },
-    how ? h('div', { class: 'howto' }, h('h2', {}, t('common.how')), h('ol', {}, how.steps.map((s) => h('li', {}, s))), how.notes ? h('div', { class: 'how-notes' }, how.notes.map(([a, b]) => h('div', {}, h('h3', {}, a), h('p', {}, b)))) : null) : null,
+    h('div', { class: 'tool-about' }, h('p', {}, seo.intro)),
+    how ? h('div', { class: 'howto' }, h('h2', {}, en ? `How to use ${sec.name}` : t('common.how')), h('ol', {}, how.steps.map((s) => h('li', {}, s))), how.notes ? h('div', { class: 'how-notes' }, how.notes.map(([a, b]) => h('div', {}, h('h3', {}, a), h('p', {}, b)))) : null) : null,
+    h('div', { class: 'tool-why' }, h('h2', {}, sec.whyTitle), h('ul', {}, seo.why.map(([a, b]) => h('li', {}, h('strong', {}, a), h('span', {}, b))))),
+    h('div', { class: 'tool-faq' }, h('h2', {}, sec.faqTitle), h('div', { class: 'faq-list' }, seo.faq.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, a))))),
     h('div', { class: 'related' }, h('h2', {}, t('common.related')), h('div', { class: 'grid compact' }, relatedFor(tool.id).map(toolById).filter(Boolean).map((x) => toolCard(x)))));
   main.append(head, area, info);
 
@@ -271,7 +281,7 @@ export function mountTool(main, tool, { toolCard }) {
           onclick: () => {
             const o = pdfOut[0];
             setHandoff([new File([o.blob], o.name, { type: 'application/pdf' })]);
-            location.hash = '#/' + x.id;
+            go('/' + x.id);
           },
         }, toolIcon(x, 'xs'), toolName(x.id))))) : null);
     if (totalIn && extra.showSize !== false && single && /\.pdf$/i.test(outputs[0].name) && extra.compare) {

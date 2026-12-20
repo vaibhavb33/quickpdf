@@ -7,6 +7,9 @@ import { t, toolName, toolDesc, toolSearchText, LANGS, getLang, setLang } from '
 import { h, $, $$, formatBytes } from './lib/util.js';
 import { mountTool, setHandoff } from './workspace.js';
 import { FAQ, securityPage, privacyPage } from './pages.js';
+import { go, routeOf, startRouter } from './nav.js';
+import { headFor } from './seo/render.js';
+import { SITE } from './seo/content.js';
 
 const app = document.getElementById('app');
 document.documentElement.lang = getLang();
@@ -38,13 +41,13 @@ const ICON = {
 };
 
 export function logo() {
-  return h('a', { href: '#/', class: 'logo', 'aria-label': 'PDFShots home' },
+  return h('a', { href: '/', class: 'logo', 'aria-label': 'PDFShots home' },
     h('span', { class: 'logo-mark', html: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><linearGradient id="lg-q" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg-q)"/><path d="M10 8.5h8.2L23 13.3V22a1.5 1.5 0 0 1-1.5 1.5h-11.5A1.5 1.5 0 0 1 8.5 22V10A1.5 1.5 0 0 1 10 8.5z" fill="#fff"/><path d="M18 8.5v3.6a1.2 1.2 0 0 0 1.2 1.2H23" fill="none" stroke="#C7C9FB" stroke-width="1.4"/><path d="M12 16.5h7M12 19.5h4.5" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round"/></svg>' }),
     h('span', { class: 'logo-word' }, 'PDFShots'));
 }
 
 export function toolCard(tool, onClick) {
-  const props = { class: 'tool-card', href: '#/' + tool.id, style: { '--c': catColor(tool.cat) } };
+  const props = { class: 'tool-card', href: '/' + tool.id, style: { '--c': catColor(tool.cat) } };
   if (onClick) props.onclick = (e) => { e.preventDefault(); onClick(tool); };
   return h('a', props,
     toolIcon(tool),
@@ -57,7 +60,7 @@ function megaMenu(label, cats) {
   const panel = h('div', { class: 'mega', role: 'menu' },
     cats.map((c) => h('div', { class: 'mega-col' },
       h('div', { class: 'mega-h', style: { '--c': catColor(c) } }, t('cat.' + c)),
-      TOOLS.filter((x) => x.cat === c).map((x) => h('a', { href: '#/' + x.id, class: 'mega-link', role: 'menuitem' },
+      TOOLS.filter((x) => x.cat === c).map((x) => h('a', { href: '/' + x.id, class: 'mega-link', role: 'menuitem' },
         toolIcon(x, 'xs'), toolName(x.id))))));
   const btn = h('button', { class: 'nav-btn', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false', html: label + ' ' + ICON.chevron });
   const wrap = h('div', { class: 'nav-item' }, btn, panel);
@@ -97,7 +100,7 @@ function header() {
     h('div', { class: 'wrap hdr' },
       logo(),
       h('nav', { class: 'main-nav', 'aria-label': 'Main' },
-        ['merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf'].map((id) => h('a', { href: '#/' + id, class: 'nav-btn' + (location.hash === '#/' + id ? ' on' : '') }, toolName(id))),
+        ['merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf'].map((id) => h('a', { href: '/' + id, class: 'nav-btn' + (routeOf() === id ? ' on' : '') }, toolName(id))),
         megaMenu(t('nav.convert'), ['to', 'from']),
         megaMenu(t('nav.all'), CATEGORIES.map((c) => c.id))),
       h('div', { class: 'hdr-actions' }, searchBtn, langWrap, themeBtn, menuBtn)));
@@ -109,7 +112,7 @@ document.addEventListener('click', (e) => {
 });
 
 function footer() {
-  const col = (title, ids) => h('div', { class: 'foot-col' }, h('h4', {}, title), ids.map((id) => h('a', { href: '#/' + id }, toolName(id))));
+  const col = (title, ids) => h('div', { class: 'foot-col' }, h('h4', {}, title), ids.map((id) => h('a', { href: '/' + id }, toolName(id))));
   return h('footer', { class: 'site-footer' },
     h('div', { class: 'wrap foot' },
       h('div', { class: 'foot-brand' }, logo(), h('p', {}, t('footer.tag'))),
@@ -117,9 +120,9 @@ function footer() {
       col(t('cat.convert'), ['pdf-to-word', 'word-to-pdf', 'pdf-to-jpg', 'jpg-to-pdf']),
       col(t('cat.edit'), ['edit-pdf', 'sign-pdf', 'compress-pdf', 'protect-pdf']),
       h('div', { class: 'foot-col' }, h('h4', {}, 'PDFShots'),
-        h('a', { href: '#/tools' }, t('footer.tools')),
-        h('a', { href: '#/security' }, t('footer.security')),
-        h('a', { href: '#/privacy' }, t('footer.privacy')))),
+        h('a', { href: '/tools' }, t('footer.tools')),
+        h('a', { href: '/security' }, t('footer.security')),
+        h('a', { href: '/privacy' }, t('footer.privacy')))),
     h('div', { class: 'wrap foot-base' },
       h('span', {}, `© ${new Date().getFullYear()} PDFShots`),
       h('span', {}, 'Built with PDF.js, pdf-lib, qpdf and Tesseract')));
@@ -143,7 +146,7 @@ function openSearch() {
     idx = Math.min(idx, Math.max(0, res.length - 1));
     list.replaceChildren(...(res.length ? res.map((tool, i) => h('li', {
       role: 'option', 'aria-selected': String(i === idx), class: i === idx ? 'sel' : '',
-      onclick: () => { close(); location.hash = '#/' + tool.id; },
+      onclick: () => { close(); go('/' + tool.id); },
       onmousemove: () => { if (idx !== i) { idx = i; draw(); } },
     }, toolIcon(tool, 'sm'),
       h('span', {}, h('b', {}, toolName(tool.id)), h('small', {}, toolDesc(tool.id))))) : [h('li', { class: 'empty' }, t('tools.none'))]));
@@ -156,7 +159,7 @@ function openSearch() {
     if (e.key === 'Escape') close();
     else if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(res.length - 1, idx + 1); draw(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); draw(); }
-    else if (e.key === 'Enter' && res[idx]) { close(); location.hash = '#/' + res[idx].id; }
+    else if (e.key === 'Enter' && res[idx]) { close(); go('/' + res[idx].id); }
   };
   input.addEventListener('input', () => { idx = 0; draw(); });
   const modal = h('div', { class: 'search-modal', onclick: (e) => { if (e.target === modal) close(); } },
@@ -229,7 +232,7 @@ function homeDrop() {
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { suggest.hidden = true; zone.hidden = false; fileInput.value = ''; } }, t('drop.clear'))),
       list.length ? h('div', { class: 'grid compact' }, list.map((tool) => toolCard(tool, (picked) => {
         setHandoff(files.filter((f) => fileMatches(picked, f)));
-        location.hash = '#/' + picked.id;
+        go('/' + picked.id);
       }))) : h('p', { class: 'empty-state' }, 'No tool accepts these files. Try PDF, Word, Excel, PowerPoint, images or HTML.'));
   };
   zone.addEventListener('click', () => fileInput.click());
@@ -244,7 +247,7 @@ function homeDrop() {
 function heroSearch() {
   const input = h('input', { type: 'search', placeholder: t('hero.search'), 'aria-label': t('nav.search'), autocomplete: 'off', 'aria-controls': 'tools' });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { const r = searchTools(input.value).sort(byPopularity)[0]; if (r && input.value.trim()) location.hash = '#/' + r.id; }
+    if (e.key === 'Enter') { const r = searchTools(input.value).sort(byPopularity)[0]; if (r && input.value.trim()) go('/' + r.id); }
   });
   const box = h('div', { class: 'hero-search', role: 'search' }, h('span', { html: ICON.search, class: 'hs-icon' }), input, h('kbd', { class: 'hs-kbd' }, 'Enter'));
   return { box, input };
@@ -272,7 +275,7 @@ function home() {
         h('ul', { class: 'ticks' }, ['PDF, Word, Excel and PowerPoint', 'JPG, PNG, WebP and HTML', 'Up to 100 MB per file'].map((s) => h('li', { html: ICON.check + '<span>' + s + '</span>' })))),
       homeDrop()),
     h('section', { class: 'why wrap' },
-      h('div', { class: 'sec-head center' }, h('h2', {}, t('why.title'))),
+      h('div', { class: 'sec-head center' }, h('h2', {}, t('why.title')), getLang() === 'en' ? h('p', { class: 'site-intro' }, SITE.intro) : null),
       h('div', { class: 'why-grid' }, why.map(([ic, a, b]) => h('article', { class: 'why-card' }, h('span', { class: 'why-ic', html: ic }), h('h3', {}, t(a)), h('p', {}, t(b)))))),
     h('section', { class: 'trust' },
       h('div', { class: 'wrap trust-card' },
@@ -280,7 +283,7 @@ function home() {
           h('p', { class: 'eyebrow' }, 'Privacy'),
           h('h2', {}, 'Your documents never leave your computer'),
           h('p', {}, 'PDFShots is a static web app. When you open a tool, the code that does the work downloads once and runs inside your browser tab. Your files are read into memory and the result comes straight back to you as a download.'),
-          h('a', { href: '#/security', class: 'btn light' }, 'How it works')),
+          h('a', { href: '/security', class: 'btn light' }, 'How it works')),
         h('ul', { class: 'trust-list' },
           h('li', {}, h('b', {}, 'Local processing'), h('span', {}, 'Every tool, including Office conversion, passwords and OCR, runs on your device.')),
           h('li', {}, h('b', {}, 'Nothing stored'), h('span', {}, 'Close the tab and everything is gone. There is no server copy to delete.')),
@@ -291,12 +294,29 @@ function home() {
 }
 
 // ---------- router ----------
-function setTitle(s) { document.title = s ? `${s} – PDFShots` : 'PDFShots – Free Private PDF Tools'; }
+function setTitle(s) { document.title = s ? `${s} – PDFShots` : SITE.title; }
+function setMeta(sel, attr, val) { const el = document.head.querySelector(sel); if (el) el.setAttribute(attr, val); }
+function applyHead(route) {
+  const m = headFor(route);
+  if (!m) { setMeta('meta[name="robots"]', 'content', 'noindex'); return; }
+  setMeta('meta[name="robots"]', 'content', 'index, follow');
+  document.title = m.title;
+  setMeta('meta[name="description"]', 'content', m.desc);
+  setMeta('link[rel="canonical"]', 'href', m.url);
+  setMeta('meta[property="og:url"]', 'content', m.url);
+  setMeta('meta[property="og:title"]', 'content', m.title);
+  setMeta('meta[property="og:description"]', 'content', m.desc);
+  setMeta('meta[name="twitter:title"]', 'content', m.title);
+  setMeta('meta[name="twitter:description"]', 'content', m.desc);
+  let ld = document.getElementById('ld-page');
+  if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'ld-page'; document.head.append(ld); }
+  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': m.ld });
+}
 
 let currentCleanup = null;
 function render() {
   if (currentCleanup) { try { currentCleanup(); } catch { /* ignore */ } currentCleanup = null; }
-  const route = (location.hash.replace(/^#\/?/, '') || '').split('?')[0];
+  const route = routeOf();
   document.body.classList.remove('nav-open');
   const shell = [header()];
   let main;
@@ -312,19 +332,13 @@ function render() {
     setTitle(toolName(tool.id));
     currentCleanup = mountTool(main, tool, { toolCard });
   } else {
-    main = h('main', { id: 'main', class: 'wrap notfound' }, h('h1', {}, '404'), h('p', {}, t('notfound')), h('a', { href: '#/', class: 'btn primary' }, t('nav.home')));
+    main = h('main', { id: 'main', class: 'wrap notfound' }, h('h1', {}, '404'), h('p', {}, t('notfound')), h('a', { href: '/', class: 'btn primary' }, t('nav.home')));
     setTitle('Not found');
   }
+  applyHead(route);
   shell.push(main, footer());
   app.replaceChildren(...shell);
   window.scrollTo(0, 0);
 }
 
-let lastHash = location.hash;
-window.addEventListener('hashchange', () => {
-  // A tool with unsaved work can ask before the page changes.
-  if (window.__pdfshotsLeaveGuard && !window.__pdfshotsLeaveGuard()) { history.replaceState(null, '', lastHash || '#/'); return; }
-  lastHash = location.hash;
-  render();
-});
-render();
+startRouter(render);

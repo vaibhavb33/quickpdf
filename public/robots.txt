@@ -1,4 +1,10 @@
+# PDFShots: free PDF tools that run in the browser. Every page is public.
+# Content-Signal (draft standard, contentsignals.org) states how content may be used:
+# search = search indexes, ai-input = AI answers that cite the page (e.g. AI Overviews, ChatGPT search).
+# AI training (ai-train) is left unstated on purpose until the site owner decides.
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://pdfshots.com/sitemap.xml
