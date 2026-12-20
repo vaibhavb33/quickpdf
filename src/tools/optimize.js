@@ -143,7 +143,7 @@ export const compressPdf = {
       if (best.length >= original.length) {
         ctx.done([pdfOut(original, `${baseName(f.name)}_compressed.pdf`)], {
           compare: true, title: 'Already optimized',
-          summary: 'This PDF is already compact — Quire could not make it smaller, so your original is returned unchanged.',
+          summary: 'This PDF is already compact — PDFShots could not make it smaller, so your original is returned unchanged.',
           note: level.get() === 'light' ? 'Try Balanced or Strong to re-encode embedded photos.' : null,
         });
         return;

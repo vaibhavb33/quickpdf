@@ -192,7 +192,7 @@ export const pdfToWord = {
       if (mode.get() === 'text' && totalChars < 5) throw new FriendlyError('No selectable text was found — this looks like a scanned PDF. Run OCR PDF first, or choose “Exact look”.');
       const tw = (pt) => Math.round(pt * 20);
       const document = new D.Document({
-        creator: 'Quire', title: baseName(f.name),
+        creator: 'PDFShots', title: baseName(f.name),
         sections: [{ properties: { page: { size: { width: tw(firstVp.width), height: tw(firstVp.height) }, margin: { top: tw(54), bottom: tw(54), left: tw(54), right: tw(54) } } }, children }],
       });
       const blob = await D.Packer.toBlob(document);
@@ -431,8 +431,8 @@ export const pdfToPdfa = {
       const now = new Date();
       const title = (doc.getTitle && doc.getTitle()) || baseName(f.name);
       doc.setTitle(title);
-      doc.setProducer('Quire PDF/A converter');
-      doc.setCreator('Quire');
+      doc.setProducer('PDFShots PDF/A converter');
+      doc.setCreator('PDFShots');
       doc.setCreationDate(now);
       doc.setModificationDate(now);
       const cat = doc.catalog;
@@ -456,8 +456,8 @@ export const pdfToPdfa = {
 <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
 <rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"><pdfaid:part>${part.get()}</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance></rdf:Description>
 <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:format>application/pdf</dc:format><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description>
-<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreateDate>${iso}</xmp:CreateDate><xmp:ModifyDate>${iso}</xmp:ModifyDate><xmp:MetadataDate>${iso}</xmp:MetadataDate><xmp:CreatorTool>Quire</xmp:CreatorTool></rdf:Description>
-<rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Producer>Quire PDF/A converter</pdf:Producer></rdf:Description>
+<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreateDate>${iso}</xmp:CreateDate><xmp:ModifyDate>${iso}</xmp:ModifyDate><xmp:MetadataDate>${iso}</xmp:MetadataDate><xmp:CreatorTool>PDFShots</xmp:CreatorTool></rdf:Description>
+<rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Producer>PDFShots PDF/A converter</pdf:Producer></rdf:Description>
 </rdf:RDF></x:xmpmeta>
 <?xpacket end="w"?>`;
       const meta = doc.context.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' });

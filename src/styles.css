@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Quire — design tokens
+   PDFShots — design tokens
    Palette: Midnight Indigo #312E81 · Indigo #6366F1 · Violet #A855F7
             Snow #F8FAFC · Ink #0F172A
    ========================================================================== */
@@ -163,8 +163,8 @@ kbd { white-space: nowrap; font: 600 .68rem var(--sans); border: 1px solid var(-
 .lang-menu button:hover, .lang-menu button.active { background: var(--paper-2); color: var(--ink); }
 .lang-menu button.active::after { content: '✓'; color: var(--accent-text); font-weight: 700; }
 .burger { display: none; }
-@media (max-width: 1080px) { .search-trigger { min-width: 0; } .search-trigger::after { content: none; } }
-@media (max-width: 960px) {
+@media (max-width: 1240px) { .search-trigger { min-width: 0; } .search-trigger::after { content: none; } }
+@media (max-width: 1080px) {
   .burger { display: inline-flex; }
   .search-trigger kbd { display: none; }
   .main-nav { display: none; position: absolute; top: var(--hdr); left: 0; right: 0; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg); flex-direction: column; align-items: stretch; padding: 10px 16px 18px; max-height: calc(100vh - var(--hdr)); overflow: auto; }

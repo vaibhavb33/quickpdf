@@ -138,7 +138,7 @@ export function mountTool(main, tool, { toolCard }) {
   const progressBox = h('div', { class: 'progress', hidden: true }, h('div', { class: 'bar' }, h('span')), h('p', { class: 'small muted', 'aria-live': 'polite' }));
   const errorBox = h('div', { class: 'note error', role: 'alert', hidden: true });
   let leaveGuard = null;
-  const setLeaveGuard = (fn) => { leaveGuard = fn || null; window.__quireLeaveGuard = leaveGuard; };
+  const setLeaveGuard = (fn) => { leaveGuard = fn || null; window.__pdfshotsLeaveGuard = leaveGuard; };
   const restart = () => { if (leaveGuard && !leaveGuard()) return; files = []; showPicker(); };
   side.append(h('h2', { class: 'side-h' }, t('common.options')), opts, errorBox, progressBox, actionBtn,
     h('button', { type: 'button', class: 'btn ghost block', onclick: restart }, t('drop.clear')));
@@ -242,13 +242,13 @@ export function mountTool(main, tool, { toolCard }) {
 
   // ---------- result state ----------
   function showResult(outputs, extra) {
-    if (import.meta.env.DEV) window.__quireLast = { outputs, extra };
+    if (import.meta.env.DEV) window.__pdfshotsLast = { outputs, extra };
     const totalIn = files.reduce((s, f) => s + f.size, 0);
     const single = outputs.length === 1;
     const dlAll = async () => {
       if (single) return downloadBlob(outputs[0].blob, outputs[0].name);
       const z = await zipFiles(outputs.map((o) => ({ name: o.name, data: o.blob })));
-      downloadBlob(z, (extra.zipName || baseName(files[0] ? files[0].name : 'quire')) + '.zip');
+      downloadBlob(z, (extra.zipName || baseName(files[0] ? files[0].name : 'pdfshots')) + '.zip');
     };
     const pdfOut = outputs.filter((o) => /\.pdf$/i.test(o.name));
     const next = pdfOut.length === 1 ? POPULAR.map(toolById).filter((x) => x && x.accept.ext.includes('pdf') && x.id !== tool.id).slice(0, 8) : [];

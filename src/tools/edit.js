@@ -568,7 +568,7 @@ export const redactPdf = {
       if (!stripMeta.get()) {
         clean.setTitle(pdf.getTitle() || ''); clean.setAuthor(pdf.getAuthor() || ''); clean.setSubject(pdf.getSubject() || '');
       }
-      clean.setProducer('Quire'); clean.setCreator('Quire');
+      clean.setProducer('PDFShots'); clean.setCreator('PDFShots');
       ctx.done([pdfOut(await clean.save({ useObjectStreams: true }),`${baseName(ctx.files[0].name)}_redacted.pdf`)], { summary: `${boxes.length} area${boxes.length > 1 ? 's' : ''} redacted on ${pagesHit.length} page${pagesHit.length > 1 ? 's' : ''}.` });
     });
   },

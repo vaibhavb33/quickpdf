@@ -12,7 +12,7 @@ const T = {
   },
   fromBlob(blob, name) { return new File([blob], name, { type: blob.type }); },
   async open(tool, files) {
-    window.__quireLast = null;
+    window.__pdfshotsLast = null;
     location.hash = '#/x';
     await T.sleep(50);
     location.hash = '#/' + tool;
@@ -28,10 +28,10 @@ const T = {
     return err ? 'SETUP ERROR: ' + err.textContent : 'ready';
   },
   async run(ms = 40000) {
-    window.__quireLast = null;
+    window.__pdfshotsLast = null;
     const btn = document.querySelector('.work .side > .btn.primary.big');
     btn.click();
-    const r = await T.waitFor(() => window.__quireLast || document.querySelector('.side .note.error:not([hidden])') || (!btn.disabled && document.querySelector('.text-out, .bullets') ? { textOut: true } : null), ms);
+    const r = await T.waitFor(() => window.__pdfshotsLast || document.querySelector('.side .note.error:not([hidden])') || (!btn.disabled && document.querySelector('.text-out, .bullets') ? { textOut: true } : null), ms);
     if (r.outputs) return { ok: true, files: r.outputs.map((o) => o.name + ' ' + o.blob.size), summary: r.extra.summary, note: r.extra.note };
     if (r.textOut) return { ok: true, text: (document.querySelector('.text-out, .bullets') || {}).innerText.slice(0, 300) };
     return { ok: false, error: r.textContent };
@@ -60,10 +60,10 @@ const T = {
     inp.dispatchEvent(new Event('input', { bubbles: true }));
     inp.dispatchEvent(new Event('change', { bubbles: true }));
   },
-  out(i = 0) { return window.__quireLast.outputs[i]; },
+  out(i = 0) { return window.__pdfshotsLast.outputs[i]; },
   async pdfInfo(i = 0, password) {
     const { openPdfJs, extractText } = await import('/src/lib/pdf.js');
-    const o = window.__quireLast.outputs[i];
+    const o = window.__pdfshotsLast.outputs[i];
     const d = await openPdfJs(new Uint8Array(await o.blob.arrayBuffer()), password);
     const t = await extractText(d);
     const p1 = await d.getPage(1);

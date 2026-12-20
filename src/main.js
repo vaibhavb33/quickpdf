@@ -18,7 +18,7 @@ function applyTheme(mode) {
   if (meta) meta.content = mode === 'dark' ? '#0F172A' : '#FFFFFF';
 }
 let theme = 'light';
-try { theme = localStorage.getItem('quire.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch { /* ignore */ }
+try { theme = localStorage.getItem('pdfshots.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch { /* ignore */ }
 applyTheme(theme);
 
 // ---------- icons ----------
@@ -38,9 +38,9 @@ const ICON = {
 };
 
 export function logo() {
-  return h('a', { href: '#/', class: 'logo', 'aria-label': 'Quire home' },
+  return h('a', { href: '#/', class: 'logo', 'aria-label': 'PDFShots home' },
     h('span', { class: 'logo-mark', html: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><linearGradient id="lg-q" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg-q)"/><path d="M10 8.5h8.2L23 13.3V22a1.5 1.5 0 0 1-1.5 1.5h-11.5A1.5 1.5 0 0 1 8.5 22V10A1.5 1.5 0 0 1 10 8.5z" fill="#fff"/><path d="M18 8.5v3.6a1.2 1.2 0 0 0 1.2 1.2H23" fill="none" stroke="#C7C9FB" stroke-width="1.4"/><path d="M12 16.5h7M12 19.5h4.5" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round"/></svg>' }),
-    h('span', { class: 'logo-word' }, 'Quire'));
+    h('span', { class: 'logo-word' }, 'PDFShots'));
 }
 
 export function toolCard(tool, onClick) {
@@ -85,7 +85,7 @@ function header() {
     html: document.documentElement.dataset.theme === 'dark' ? ICON.sun : ICON.moon,
     onclick: () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('quire.theme', next); } catch { /* ignore */ }
+      try { localStorage.setItem('pdfshots.theme', next); } catch { /* ignore */ }
       applyTheme(next);
       themeBtn.innerHTML = next === 'dark' ? ICON.sun : ICON.moon;
     },
@@ -116,12 +116,12 @@ function footer() {
       col(t('cat.pages'), ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf']),
       col(t('cat.convert'), ['pdf-to-word', 'word-to-pdf', 'pdf-to-jpg', 'jpg-to-pdf']),
       col(t('cat.edit'), ['edit-pdf', 'sign-pdf', 'compress-pdf', 'protect-pdf']),
-      h('div', { class: 'foot-col' }, h('h4', {}, 'Quire'),
+      h('div', { class: 'foot-col' }, h('h4', {}, 'PDFShots'),
         h('a', { href: '#/tools' }, t('footer.tools')),
         h('a', { href: '#/security' }, t('footer.security')),
         h('a', { href: '#/privacy' }, t('footer.privacy')))),
     h('div', { class: 'wrap foot-base' },
-      h('span', {}, `© ${new Date().getFullYear()} Quire`),
+      h('span', {}, `© ${new Date().getFullYear()} PDFShots`),
       h('span', {}, 'Built with PDF.js, pdf-lib, qpdf and Tesseract')));
 }
 
@@ -268,7 +268,7 @@ function home() {
     h('section', { class: 'drop-band wrap' },
       h('div', { class: 'db-copy' },
         h('h2', {}, 'Not sure which tool you need?'),
-        h('p', {}, 'Drop any file here. Quire looks at what it is and shows you every tool that can open it. Nothing is uploaded while it checks.'),
+        h('p', {}, 'Drop any file here. PDFShots looks at what it is and shows you every tool that can open it. Nothing is uploaded while it checks.'),
         h('ul', { class: 'ticks' }, ['PDF, Word, Excel and PowerPoint', 'JPG, PNG, WebP and HTML', 'Up to 100 MB per file'].map((s) => h('li', { html: ICON.check + '<span>' + s + '</span>' })))),
       homeDrop()),
     h('section', { class: 'why wrap' },
@@ -279,7 +279,7 @@ function home() {
         h('div', {},
           h('p', { class: 'eyebrow' }, 'Privacy'),
           h('h2', {}, 'Your documents never leave your computer'),
-          h('p', {}, 'Quire is a static web app. When you open a tool, the code that does the work downloads once and runs inside your browser tab. Your files are read into memory and the result comes straight back to you as a download.'),
+          h('p', {}, 'PDFShots is a static web app. When you open a tool, the code that does the work downloads once and runs inside your browser tab. Your files are read into memory and the result comes straight back to you as a download.'),
           h('a', { href: '#/security', class: 'btn light' }, 'How it works')),
         h('ul', { class: 'trust-list' },
           h('li', {}, h('b', {}, 'Local processing'), h('span', {}, 'Every tool, including Office conversion, passwords and OCR, runs on your device.')),
@@ -291,7 +291,7 @@ function home() {
 }
 
 // ---------- router ----------
-function setTitle(s) { document.title = s ? `${s} – Quire` : 'Quire – Free Private PDF Tools'; }
+function setTitle(s) { document.title = s ? `${s} – PDFShots` : 'PDFShots – Free Private PDF Tools'; }
 
 let currentCleanup = null;
 function render() {
@@ -323,7 +323,7 @@ function render() {
 let lastHash = location.hash;
 window.addEventListener('hashchange', () => {
   // A tool with unsaved work can ask before the page changes.
-  if (window.__quireLeaveGuard && !window.__quireLeaveGuard()) { history.replaceState(null, '', lastHash || '#/'); return; }
+  if (window.__pdfshotsLeaveGuard && !window.__pdfshotsLeaveGuard()) { history.replaceState(null, '', lastHash || '#/'); return; }
   lastHash = location.hash;
   render();
 });

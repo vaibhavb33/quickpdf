@@ -1,0 +1,11 @@
+{
+  "name": "PDFShots – Free Private PDF Tools",
+  "short_name": "PDFShots",
+  "description": "Free PDF tools that run in your browser. Your files never leave your device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#312E81",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

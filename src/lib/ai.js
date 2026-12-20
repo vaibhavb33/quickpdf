@@ -2,7 +2,7 @@
 import { h } from './util.js';
 import { FriendlyError } from './pdf.js';
 
-const KEY = 'quire.anthropicKey';
+const KEY = 'pdfshots.anthropicKey';
 const MODEL = 'claude-opus-5-5';
 export const MAX_CHARS = 600_000;
 

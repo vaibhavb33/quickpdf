@@ -76,7 +76,7 @@ export const unlockPdf = {
     ctx.stage.append(simpleCard(f, encrypted ? null : note('This PDF opens without a password. Unlocking will remove any remaining permission restrictions (printing, copying).', 'info')));
     const pw = text('Password', '', { type: 'password', autocomplete: 'current-password' });
     if (encrypted) ctx.opts.append(pw.el);
-    ctx.opts.append(note('Only unlock files you own or are allowed to open. Quire never tries to guess passwords.'));
+    ctx.opts.append(note('Only unlock files you own or are allowed to open. PDFShots never tries to guess passwords.'));
     pw.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ctx.side.querySelector('.btn.primary').click(); });
     ctx.action('Unlock PDF', async () => {
       const p = encrypted ? pw.get() : '';
