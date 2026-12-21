@@ -9,6 +9,7 @@ export const LANGS = [
 ];
 
 const en = {
+  'common.share': 'Share', 'common.rename': 'Rename', 'common.fileName': 'File name', 'common.zipName': 'ZIP file name', 'common.shareNo': 'Sharing is not available on this device. Use Download instead.',
   'demo.pages': '12 pages', 'demo.before': 'Before', 'demo.after': 'After', 'demo.note': 'Compressed on this device. Text stays sharp.',
   'nav.home': 'Home', 'nav.all': 'All tools', 'nav.convert': 'Convert', 'nav.edit': 'Edit', 'nav.security': 'Privacy',
   'nav.search': 'Search tools', 'nav.lang': 'Language', 'nav.theme': 'Toggle dark mode', 'nav.menu': 'Menu',
@@ -88,6 +89,7 @@ const toolsEn = {
 };
 
 const es = {
+  'common.share': 'Compartir', 'common.rename': 'Renombrar', 'common.fileName': 'Nombre del archivo', 'common.zipName': 'Nombre del ZIP', 'common.shareNo': 'Este dispositivo no permite compartir. Usa Descargar.',
   'demo.pages': '12 páginas', 'demo.before': 'Antes', 'demo.after': 'Después', 'demo.note': 'Comprimido en este dispositivo. El texto sigue nítido.',
   'nav.home': 'Inicio', 'nav.all': 'Todas', 'nav.convert': 'Convertir', 'nav.edit': 'Editar', 'nav.security': 'Privacidad',
   'nav.search': 'Buscar herramientas', 'nav.lang': 'Idioma', 'nav.theme': 'Modo oscuro', 'nav.menu': 'Menú',
@@ -115,6 +117,7 @@ const es = {
   'footer.tag': 'Herramientas PDF gratuitas que nunca suben tus archivos.', 'footer.privacy': 'Privacidad', 'footer.security': 'Seguridad', 'footer.tools': 'Todas',
 };
 const fr = {
+  'common.share': 'Partager', 'common.rename': 'Renommer', 'common.fileName': 'Nom du fichier', 'common.zipName': 'Nom du fichier ZIP', 'common.shareNo': 'Le partage n’est pas disponible sur cet appareil. Utilisez Télécharger.',
   'demo.pages': '12 pages', 'demo.before': 'Avant', 'demo.after': 'Après', 'demo.note': 'Compressé sur cet appareil. Le texte reste net.',
   'nav.home': 'Accueil', 'nav.all': 'Tous les outils', 'nav.convert': 'Convertir', 'nav.edit': 'Modifier', 'nav.security': 'Confidentialité',
   'nav.search': 'Rechercher', 'nav.lang': 'Langue', 'nav.theme': 'Mode sombre', 'nav.menu': 'Menu',
@@ -142,6 +145,7 @@ const fr = {
   'footer.tag': 'Des outils PDF gratuits qui n’envoient jamais vos fichiers.', 'footer.privacy': 'Confidentialité', 'footer.security': 'Sécurité', 'footer.tools': 'Tous les outils',
 };
 const de = {
+  'common.share': 'Teilen', 'common.rename': 'Umbenennen', 'common.fileName': 'Dateiname', 'common.zipName': 'Name der ZIP-Datei', 'common.shareNo': 'Teilen ist auf diesem Gerät nicht verfügbar. Bitte herunterladen.',
   'demo.pages': '12 Seiten', 'demo.before': 'Vorher', 'demo.after': 'Nachher', 'demo.note': 'Auf diesem Gerät komprimiert. Text bleibt scharf.',
   'nav.home': 'Start', 'nav.all': 'Alle Werkzeuge', 'nav.convert': 'Konvertieren', 'nav.edit': 'Bearbeiten', 'nav.security': 'Datenschutz',
   'nav.search': 'Werkzeuge suchen', 'nav.lang': 'Sprache', 'nav.theme': 'Dunkelmodus', 'nav.menu': 'Menü',
@@ -169,6 +173,7 @@ const de = {
   'footer.tag': 'Kostenlose PDF-Werkzeuge, die nie hochladen.', 'footer.privacy': 'Datenschutz', 'footer.security': 'Sicherheit', 'footer.tools': 'Alle Werkzeuge',
 };
 const pt = {
+  'common.share': 'Compartilhar', 'common.rename': 'Renomear', 'common.fileName': 'Nome do arquivo', 'common.zipName': 'Nome do ZIP', 'common.shareNo': 'Este dispositivo não permite compartilhar. Use Baixar.',
   'demo.pages': '12 páginas', 'demo.before': 'Antes', 'demo.after': 'Depois', 'demo.note': 'Comprimido neste dispositivo. O texto continua nítido.',
   'nav.home': 'Início', 'nav.all': 'Todas', 'nav.convert': 'Converter', 'nav.edit': 'Editar', 'nav.security': 'Privacidade',
   'nav.search': 'Buscar ferramentas', 'nav.lang': 'Idioma', 'nav.theme': 'Modo escuro', 'nav.menu': 'Menu',
@@ -196,6 +201,7 @@ const pt = {
   'footer.tag': 'Ferramentas PDF gratuitas que nunca enviam seus arquivos.', 'footer.privacy': 'Privacidade', 'footer.security': 'Segurança', 'footer.tools': 'Todas',
 };
 const hi = {
+  'common.share': 'शेयर करें', 'common.rename': 'नाम बदलें', 'common.fileName': 'फ़ाइल का नाम', 'common.zipName': 'ZIP फ़ाइल का नाम', 'common.shareNo': 'इस डिवाइस पर शेयर उपलब्ध नहीं है। डाउनलोड करें।',
   'demo.pages': '12 पेज', 'demo.before': 'पहले', 'demo.after': 'बाद में', 'demo.note': 'इसी डिवाइस पर कंप्रेस हुआ। टेक्स्ट साफ़ रहता है।',
   'nav.home': 'होम', 'nav.all': 'सभी टूल', 'nav.convert': 'कन्वर्ट', 'nav.edit': 'एडिट', 'nav.security': 'गोपनीयता',
   'nav.search': 'टूल खोजें', 'nav.lang': 'भाषा', 'nav.theme': 'डार्क मोड', 'nav.menu': 'मेनू',

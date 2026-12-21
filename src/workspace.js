@@ -275,25 +275,83 @@ export function mountTool(main, tool, { toolCard }) {
   }
 
   // ---------- result state ----------
+  // Names stay valid on every OS: no path or reserved characters, extension kept as produced.
+  const splitExt = (name) => { const m = /^(.*?)((?:\.[a-z0-9]{1,5})?)$/i.exec(name); return [m[1], m[2]]; };
+  const cleanStem = (s) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '').slice(0, 120);
+  const SHARE_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const EDIT_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>';
+
+  /** One editable file name: the stem is an input, the extension stays fixed beside it. */
+  function nameField(o, onRename, labelText) {
+    const [stem, ext] = splitExt(o.name);
+    const input = h('input', { type: 'text', class: 'rn-input', value: stem, spellcheck: 'false', autocomplete: 'off', 'aria-label': labelText, maxlength: '120' });
+    const commit = () => {
+      const v = cleanStem(input.value) || splitExt(o.name)[0];
+      input.value = v;
+      if (v + ext !== o.name) { o.name = v + ext; onRename(); }
+    };
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } if (e.key === 'Escape') { input.value = splitExt(o.name)[0]; input.blur(); } });
+    input.addEventListener('focus', () => input.select());
+    return { el: h('label', { class: 'rn' }, input, ext ? h('span', { class: 'rn-ext' }, ext) : null), input };
+  }
+
   function showResult(outputs, extra) {
     if (import.meta.env.DEV) window.__pdfshotsLast = { outputs, extra };
     const totalIn = files.reduce((s, f) => s + f.size, 0);
     const single = outputs.length === 1;
+    const zipOut = { name: (extra.zipName || baseName(files[0] ? files[0].name : 'pdfshots')) + '.zip' };
+    // Two files can't end up with the same name inside the ZIP.
+    const unique = () => {
+      const seen = new Set();
+      return outputs.map((o) => {
+        let n = o.name; const [s, e] = splitExt(n); let i = 2;
+        while (seen.has(n.toLowerCase())) n = `${s} (${i++})${e}`;
+        seen.add(n.toLowerCase());
+        return { name: n, data: o.blob };
+      });
+    };
+    const zipBlob = async () => zipFiles(unique());
     const dlAll = async () => {
       if (single) return downloadBlob(outputs[0].blob, outputs[0].name);
-      const z = await zipFiles(outputs.map((o) => ({ name: o.name, data: o.blob })));
-      downloadBlob(z, (extra.zipName || baseName(files[0] ? files[0].name : 'pdfshots')) + '.zip');
+      downloadBlob(await zipBlob(), zipOut.name);
     };
+    const asFile = (o) => new File([o.blob], o.name, { type: o.blob.type || 'application/octet-stream' });
+    const canShareFiles = (list) => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: list })); } catch { return false; } };
+    const share = async () => {
+      let list = unique().map((u) => new File([u.data], u.name, { type: u.data.type || 'application/octet-stream' }));
+      if (!single && !canShareFiles(list)) list = [new File([await zipBlob()], zipOut.name, { type: 'application/zip' })];
+      if (!canShareFiles(list)) { toast(t('common.shareNo')); return; }
+      try { await navigator.share({ files: list, title: list.length === 1 ? list[0].name : zipOut.name }); }
+      catch (e) { if (e && e.name !== 'AbortError') toast(t('common.shareNo')); }
+    };
+    const shareable = canShareFiles([asFile(outputs[0])]);
+    const dlBtn = h('button', { type: 'button', class: 'btn primary big', onclick: dlAll });
+    const setDlLabel = () => { dlBtn.textContent = single ? `${t('common.download')} ${outputs[0].name}` : `${t('common.download')} ${outputs.length} files (.zip)`; };
+    setDlLabel();
     const pdfOut = outputs.filter((o) => /\.pdf$/i.test(o.name));
     const next = pdfOut.length === 1 ? POPULAR.map(toolById).filter((x) => x && x.accept.ext.includes('pdf') && x.id !== tool.id).slice(0, 8) : [];
     const card = h('div', { class: 'result' },
       h('div', { class: 'res-check', html: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' }),
       h('h2', {}, extra.title || t('common.done')),
       extra.summary ? h('p', { class: 'res-sum' }, extra.summary) : null,
-      h('button', { type: 'button', class: 'btn primary big', onclick: dlAll }, single ? `${t('common.download')} ${outputs[0].name}` : `${t('common.download')} ${outputs.length} files (.zip)`),
-      h('ul', { class: 'res-files' }, outputs.slice(0, 200).map((o) => h('li', {},
-        h('span', { class: 'rf-name' }, o.name), h('span', { class: 'muted' }, formatBytes(o.blob.size)),
-        single ? null : h('button', { type: 'button', class: 'link', onclick: () => downloadBlob(o.blob, o.name) }, t('common.download'))))),
+      single ? h('div', { class: 'rn-block' }, h('span', { class: 'rn-label' }, t('common.fileName')), nameField(outputs[0], setDlLabel, t('common.fileName')).el) : null,
+      single ? null : h('div', { class: 'rn-block' }, h('span', { class: 'rn-label' }, t('common.zipName')), nameField(zipOut, () => {}, t('common.zipName')).el),
+      h('div', { class: 'res-main' }, dlBtn,
+        shareable ? h('button', { type: 'button', class: 'btn ghost big res-share', onclick: share, html: SHARE_IC + '<span>' + t('common.share') + '</span>' }) : null),
+      single ? h('p', { class: 'res-size muted' }, formatBytes(outputs[0].blob.size)) : h('ul', { class: 'res-files' }, outputs.slice(0, 200).map((o) => {
+        const nameEl = h('span', { class: 'rf-name' }, o.name);
+        const li = h('li', {});
+        const edit = h('button', { type: 'button', class: 'icon-btn rf-edit', title: t('common.rename'), 'aria-label': t('common.rename') + ' ' + o.name, html: EDIT_IC });
+        edit.addEventListener('click', () => {
+          const f = nameField(o, () => { nameEl.textContent = o.name; edit.setAttribute('aria-label', t('common.rename') + ' ' + o.name); }, t('common.rename') + ' ' + o.name);
+          f.input.addEventListener('blur', () => { f.el.replaceWith(nameEl); edit.hidden = false; }, { once: true });
+          nameEl.replaceWith(f.el); edit.hidden = true; f.input.focus();
+        });
+        li.append(nameEl, edit, h('span', { class: 'muted rf-size' }, formatBytes(o.blob.size)),
+          h('button', { type: 'button', class: 'link', onclick: () => downloadBlob(o.blob, o.name) }, t('common.download')));
+        return li;
+      })),
       extra.note ? h('div', { class: 'note info' }, extra.note) : null,
       h('div', { class: 'res-actions' },
         h('button', { type: 'button', class: 'btn ghost', onclick: () => startWork() }, '← ' + t('common.back')),
