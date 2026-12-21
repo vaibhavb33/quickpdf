@@ -4,21 +4,17 @@
 import { h, formatBytes } from './lib/util.js';
 import { t } from './i18n.js';
 
-const CLOUD = 'M38 84h66a26 26 0 0 0 4.2-51.7A34 34 0 0 0 43.6 22 25 25 0 0 0 38 84z';
-const ARROW = '<path class="mup-arrow" d="M71 66V42M60.5 51.5 71 41l10.5 10.5" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
-const CHECK = '<path class="mup-check" d="m56 54.5 10.5 10.5 21-22" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>';
+const SHEET = 'M34 8h40l22 22v70a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z';
+const ARROW = '<path class="mup-arrow" d="M63 82V54M52.5 64.5 63 54l10.5 10.5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+const CHECK = '<path class="mup-check" d="m50 68 9 9 18-19" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>';
 
 function cloudSvg() {
-  const layer = (id, a, b, c) => `
-    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
-  return `<svg class="mup-cloud" viewBox="0 0 142 100" aria-hidden="true">
-    <defs>${layer('mupW', '#FFFFFF', '#EEF1F8', '#CBD3E4')}${layer('mupB', '#7FA4FF', '#4F7BF7', '#2D4FD6')}${layer('mupG', '#6EE7A0', '#22C55E', '#15803D')}
-      <radialGradient id="mupHi" cx=".35" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-    <ellipse class="mup-shadow" cx="71" cy="94" rx="40" ry="4.5"/>
-    <path class="mup-c w" d="${CLOUD}" fill="url(#mupW)"/>
-    <path class="mup-c b" d="${CLOUD}" fill="url(#mupB)"/>
-    <path class="mup-c g" d="${CLOUD}" fill="url(#mupG)"/>
-    <path d="${CLOUD}" fill="url(#mupHi)" opacity=".55"/>
+  return `<svg class="mup-cloud" viewBox="0 0 120 112" aria-hidden="true">
+    <path class="mup-back" d="${SHEET}" transform="rotate(-8 63 56) translate(-6 2)"/>
+    <path class="mup-c w" d="${SHEET}"/>
+    <path class="mup-c b" d="${SHEET}"/>
+    <path class="mup-c g" d="${SHEET}"/>
+    <path class="mup-fold" d="M74 8v18a4 4 0 0 0 4 4h18"/>
     ${ARROW}${CHECK}
   </svg>`;
 }

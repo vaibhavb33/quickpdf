@@ -1,5 +1,5 @@
 // The shared tool page: upload -> work area (stage + options) -> result.
-import { TOOLS, POPULAR, toolById, catColor, fileMatches, acceptAttr, relatedFor, fileExt } from './registry.js';
+import { TOOLS, POPULAR, toolById, fileMatches, acceptAttr, relatedFor, fileExt } from './registry.js';
 import { t, toolName, toolDesc, getLang } from './i18n.js';
 import { h, formatBytes, downloadBlob, zipFiles, baseName } from './lib/util.js';
 // The PDF engine (pdf.js + pdf-lib) loads only once a file is chosen, keeping first page loads light.
@@ -29,7 +29,7 @@ const loaders = {
 // A tool's code couldn't be fetched: the server restarted or the site was updated
 // while this tab was open, or the connection dropped. Each browser words it differently.
 const LOAD_FAIL = /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Unable to preload CSS|Loading chunk .* failed|Outdated Optimize Dep/i;
-export const isLoadError = (e) => !!e && LOAD_FAIL.test(String(e.message || e));
+const isLoadError = (e) => !!e && LOAD_FAIL.test(String(e.message || e));
 
 // Load a module, trying once more after a short pause before giving up.
 async function loadModule(fn) {
@@ -54,13 +54,12 @@ export function mountTool(main, tool, { toolCard }) {
   let files = [];
   let mod = null;
   let cleanupFns = [];
-  const color = catColor(tool.cat);
   // Search content is written in English; other languages keep their translated name and blurb.
   const en = getLang() === 'en';
   const seo = TOOL_SEO[tool.id];
   const sec = toolSections(tool.id);
 
-  const head = h('section', { class: 'tool-head', style: { '--c': color } },
+  const head = h('section', { class: 'tool-head' },
     h('div', { class: 'wrap' },
       h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' },
         h('a', { href: '/' }, t('common.home')), h('span', {}, '/'), h('a', { href: '/tools' }, t('common.allTools')), h('span', {}, '/'), h('span', { 'aria-current': 'page' }, toolName(tool.id))),
@@ -156,6 +155,27 @@ export function mountTool(main, tool, { toolCard }) {
   const restart = () => { if (leaveGuard && !leaveGuard()) return; files = []; showPicker(); };
   side.append(h('h2', { class: 'side-h' }, t('common.options')), opts, errorBox, progressBox, actionBtn,
     h('button', { type: 'button', class: 'btn ghost block', onclick: restart }, t('drop.clear')));
+  // On phones the main button can scroll out of view behind a long page grid: a bottom bar mirrors it.
+  const barBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => actionBtn.click() });
+  const barInfo = h('span');
+  const actBar = h('div', { class: 'act-bar', 'aria-hidden': 'true' }, barInfo, barBtn);
+  let btnSeen = true;
+  let areaSeen = true;
+  const syncBar = () => {
+    barBtn.textContent = actionBtn.textContent;
+    barBtn.disabled = actionBtn.disabled;
+    barInfo.textContent = files.length > 1 ? files.length + ' files' : (files[0] ? files[0].name : '');
+    const show = !btnSeen && areaSeen && !actionBtn.hidden && actBar.isConnected;
+    actBar.classList.toggle('in', show);
+    actBar.setAttribute('aria-hidden', String(!show));
+    barBtn.tabIndex = show ? 0 : -1;
+  };
+  const barIO = new IntersectionObserver(([e]) => { btnSeen = e.isIntersecting; syncBar(); });
+  barIO.observe(actionBtn);
+  const areaIO = new IntersectionObserver(([e]) => { areaSeen = e.isIntersecting; syncBar(); }, { rootMargin: '0px 0px -120px 0px' });
+  areaIO.observe(area);
+  const barMO = new MutationObserver(syncBar);
+  barMO.observe(actionBtn, { attributes: true, attributeFilter: ['hidden', 'disabled'], childList: true, characterData: true, subtree: true });
   let actionFn = null;
   let busy = false;
 
@@ -237,7 +257,7 @@ export function mountTool(main, tool, { toolCard }) {
     actionBtn.disabled = false;
     actionFn = null;
     fileListeners.clear();
-    area.replaceChildren(h('div', { class: 'work' }, stage, side));
+    area.replaceChildren(h('div', { class: 'work' }, stage, side, actBar));
     try {
       if (!mod) mod = await loadModule(loaders[tool.mod]);
       if (!alive) return;
@@ -281,7 +301,7 @@ export function mountTool(main, tool, { toolCard }) {
       next.length ? h('div', { class: 'continue' },
         h('h3', {}, 'Continue with this file'),
         h('div', { class: 'cont-chips' }, next.map((x) => h('button', {
-          type: 'button', class: 'chip', style: { '--c': catColor(x.cat) },
+          type: 'button', class: 'chip',
           onclick: () => {
             const o = pdfOut[0];
             setHandoff([new File([o.blob], o.name, { type: 'application/pdf' })]);
@@ -325,10 +345,12 @@ export function mountTool(main, tool, { toolCard }) {
 
   return () => {
     alive = false;
+    barIO.disconnect();
+    areaIO.disconnect();
+    barMO.disconnect();
     runCleanup();
     window.removeEventListener('drop', onDrop);
     window.removeEventListener('dragover', onOver);
   };
 }
 
-export { fileExt };

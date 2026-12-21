@@ -14,13 +14,13 @@ import { toolName as trName } from '../i18n.js';
 const NAMES = {};
 const nameOf = (id) => NAMES[id] || (NAMES[id] = trName(id));
 
-export const CAT_LABEL = {
+const CAT_LABEL = {
   pages: 'Pages & Merge', optimize: 'Compress & Repair', to: 'Convert to PDF', from: 'Convert from PDF',
   edit: 'Edit & Annotate', secure: 'Sign & Protect', ai: 'AI & Text',
 };
 
 export const ROUTES = ['', 'tools', 'security', 'privacy', ...TOOLS.map((t) => t.id), 'blog', ...POSTS.map((p) => 'blog/' + p.slug)];
-export const urlFor = (route) => SITE.url + (route ? '/' + route : '/');
+const urlFor = (route) => SITE.url + (route ? '/' + route : '/');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

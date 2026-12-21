@@ -179,7 +179,7 @@ function parseCMap(bytes) {
 }
 
 /** Information about a font resource: widths, code length and (when possible) how to write new text with it. */
-export function fontInfo(pdfCtx, dict) {
+function fontInfo(pdfCtx, dict) {
   const info = { name: '', subtype: '', type3: false, bytes: 1, widths: null, inverse: null, ok: false };
   if (!(dict instanceof PDFDict)) return info;
   const get = (d, k) => lookup(pdfCtx, d.get(PDFName.of(k)));
@@ -247,7 +247,7 @@ export function fontInfo(pdfCtx, dict) {
 }
 
 /** Codes of a string operand, as numbers. */
-export function codesOf(bytes, n) {
+function codesOf(bytes, n) {
   const out = [];
   if (n === 2) for (let k = 0; k + 1 < bytes.length; k += 2) out.push((bytes[k] << 8) | bytes[k + 1]);
   else for (let k = 0; k < bytes.length; k++) out.push(bytes[k]);

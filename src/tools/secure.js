@@ -21,7 +21,7 @@ async function isEncrypted(bytes) {
 
 function simpleCard(f, extra) {
   return h('div', { style: { display: 'flex', gap: '16px', alignItems: 'center' } },
-    h('span', { class: 'ticon lg', style: { '--c': '#E11D48' }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>' }),
+    h('span', { class: 'ticon lg', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>' }),
     h('div', {}, h('h3', {}, f.name), h('p', { class: 'muted' }, formatBytes(f.size)), extra || null));
 }
 

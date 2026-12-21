@@ -4,7 +4,7 @@ import { h } from './lib/util.js';
 let uid = 0;
 const nid = () => 'f' + ++uid;
 
-export function field(label, control, hint) {
+function field(label, control, hint) {
   return h('div', { class: 'field' }, label ? h('label', { for: control.id }, label) : null, control, hint ? h('small', { class: 'hint' }, hint) : null);
 }
 

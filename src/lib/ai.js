@@ -7,7 +7,7 @@ const MODEL = 'claude-opus-5-5';
 export const MAX_CHARS = 600_000;
 
 let sessionKey = '';
-export function getKey() {
+function getKey() {
   if (sessionKey) return sessionKey;
   try { return localStorage.getItem(KEY) || ''; } catch { return ''; }
 }

@@ -12,11 +12,11 @@ import { toolName } from '../i18n.js';
 const BODIES = { ...size, ...security, ...convert, ...edit };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dateText = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-export const coverOf = (slug) => `/blog/${slug}.webp`;
+const coverOf = (slug) => `/blog/${slug}.webp`;
 
 const cache = {};
 /** Rendered article: html, table of contents, word count and reading time. */
-export function article(slug) {
+function article(slug) {
   if (cache[slug]) return cache[slug];
   const src = BODIES[slug];
   if (!src) return null;
@@ -33,10 +33,10 @@ function card(p, level = 'h3') {
   return `<article class="post-card"><a class="pc-link" href="/blog/${p.slug}"><img class="pc-img" src="${coverOf(p.slug)}" alt="" width="1200" height="630" loading="lazy" decoding="async"><div class="pc-body"><p class="pc-k">${esc(clusterOf(p.cluster)[1])}</p><${level} class="pc-t">${esc(p.h1)}</${level}><p class="pc-d">${esc(p.desc)}</p><p class="pc-m">${a.mins} min read</p></div></a></article>`;
 }
 
-export const BLOG_INTRO = 'Clear, tested answers to everyday PDF problems: getting a file under an upload limit, keeping an ID copy private, turning a scan into editable text, signing a contract. Every guide is written by the PDFShots team and checked against the tools it describes, so the steps match what you see on screen. All the tools work in your browser, for free, without uploading your files.';
+const BLOG_INTRO = 'Clear, tested answers to everyday PDF problems: getting a file under an upload limit, keeping an ID copy private, turning a scan into editable text, signing a contract. Every guide is written by the PDFShots team and checked against the tools it describes, so the steps match what you see on screen. All the tools work in your browser, for free, without uploading your files.';
 
 /** One line under the H1: what the reader gets, and the reason to use PDFShots for it. */
-export const BLOG_CTA = 'Learn it in a few minutes, then do it free in your browser. Your files never leave your device.';
+const BLOG_CTA = 'Learn it in a few minutes, then do it free in your browser. Your files never leave your device.';
 const FEATURED = 'compress-pdf-to-100kb';
 
 export function blogIndexHtml() {

@@ -1,12 +1,12 @@
 // Registry of every tool: metadata only. Implementations are lazy-loaded by id.
 export const CATEGORIES = [
-  { id: 'pages', color: '#6366F1' },
-  { id: 'optimize', color: '#0D9488' },
-  { id: 'to', color: '#2563EB' },
-  { id: 'from', color: '#A855F7' },
-  { id: 'edit', color: '#D97706' },
-  { id: 'secure', color: '#E11D48' },
-  { id: 'ai', color: '#0891B2' },
+  { id: 'pages' },
+  { id: 'optimize' },
+  { id: 'to' },
+  { id: 'from' },
+  { id: 'edit' },
+  { id: 'secure' },
+  { id: 'ai' },
 ];
 
 // Most-used tools first, the way people look for them.
@@ -65,10 +65,6 @@ export const TOOLS = [
 
 export const toolById = (id) => TOOLS.find((t) => t.id === id);
 
-export function catColor(cat) {
-  return (CATEGORIES.find((c) => c.id === cat) || CATEGORIES[0]).color;
-}
-
 export function fileExt(name) {
   const m = /\.([a-z0-9]+)$/i.exec(name || '');
   return m ? m[1].toLowerCase() : '';
@@ -84,7 +80,7 @@ export function acceptAttr(tool) {
 }
 
 // Related tools shown at the bottom of each tool page.
-export const RELATED = {
+const RELATED = {
   'merge-pdf': ['split-pdf', 'organize-pdf', 'compress-pdf', 'add-page-numbers'],
   'split-pdf': ['extract-pdf-pages', 'merge-pdf', 'remove-pdf-pages', 'organize-pdf'],
   'organize-pdf': ['merge-pdf', 'rotate-pdf', 'remove-pdf-pages', 'reorder-pdf-pages'],

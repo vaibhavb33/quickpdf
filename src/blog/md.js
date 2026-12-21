@@ -2,7 +2,7 @@
 // Supports: ## / ### headings, paragraphs, - and 1. lists, | tables |, > callouts,
 // ![alt](src "caption") figures, [[tool:id]] call-to-action cards, **bold**, *italic* and [links](/path).
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const slugify = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function inline(s) {
   return esc(s)

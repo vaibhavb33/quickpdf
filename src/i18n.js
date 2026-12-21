@@ -9,6 +9,7 @@ export const LANGS = [
 ];
 
 const en = {
+  'demo.pages': '12 pages', 'demo.before': 'Before', 'demo.after': 'After', 'demo.note': 'Compressed on this device. Text stays sharp.',
   'nav.home': 'Home', 'nav.all': 'All tools', 'nav.convert': 'Convert', 'nav.edit': 'Edit', 'nav.security': 'Privacy',
   'nav.search': 'Search tools', 'nav.lang': 'Language', 'nav.theme': 'Toggle dark mode', 'nav.menu': 'Menu',
   'hero.kicker': 'Free · No sign-up · No watermark',
@@ -39,7 +40,7 @@ const en = {
   'why.3t': 'Works everywhere', 'why.3d': 'Desktop, tablet or phone — any modern browser.',
   'faq.title': 'Questions, answered',
   'common.process': 'Process', 'common.download': 'Download', 'common.again': 'Process another file', 'common.addMore': 'Add more files',
-  'common.remove': 'Remove', 'common.working': 'Working…', 'common.done': 'Done!', 'common.error': 'Something went wrong',
+  'common.remove': 'Remove', 'common.working': 'Working…', 'common.done': 'Ready to download', 'common.error': 'Something went wrong',
   'common.copy': 'Copy', 'common.copied': 'Copied', 'common.downloadTxt': 'Download .txt', 'common.back': 'Back',
   'common.pages': 'pages', 'common.page': 'Page', 'common.options': 'Options', 'common.home': 'Home', 'common.allTools': 'All tools',
   'common.related': 'Related tools', 'common.how': 'How it works', 'common.wrongType': 'This tool does not accept this file type:',
@@ -87,6 +88,7 @@ const toolsEn = {
 };
 
 const es = {
+  'demo.pages': '12 páginas', 'demo.before': 'Antes', 'demo.after': 'Después', 'demo.note': 'Comprimido en este dispositivo. El texto sigue nítido.',
   'nav.home': 'Inicio', 'nav.all': 'Todas', 'nav.convert': 'Convertir', 'nav.edit': 'Editar', 'nav.security': 'Privacidad',
   'nav.search': 'Buscar herramientas', 'nav.lang': 'Idioma', 'nav.theme': 'Modo oscuro', 'nav.menu': 'Menú',
   'hero.kicker': 'Gratis · Sin registro · Sin marca de agua',
@@ -105,7 +107,7 @@ const es = {
   'why.title': 'Hecho para los cinco minutos que necesitas', 'why.1t': 'Privado por diseño', 'why.2t': 'Rápido y gratis', 'why.3t': 'Funciona en todas partes',
   'faq.title': 'Preguntas frecuentes',
   'common.process': 'Procesar', 'common.download': 'Descargar', 'common.again': 'Procesar otro archivo', 'common.addMore': 'Añadir más',
-  'common.remove': 'Quitar', 'common.working': 'Procesando…', 'common.done': '¡Listo!', 'common.error': 'Algo salió mal',
+  'common.remove': 'Quitar', 'common.working': 'Procesando…', 'common.done': 'Listo', 'common.error': 'Algo salió mal',
   'common.copy': 'Copiar', 'common.copied': 'Copiado', 'common.downloadTxt': 'Descargar .txt', 'common.back': 'Volver',
   'common.pages': 'páginas', 'common.page': 'Página', 'common.options': 'Opciones', 'common.home': 'Inicio', 'common.allTools': 'Todas',
   'common.related': 'Herramientas relacionadas', 'common.how': 'Cómo funciona', 'common.wrongType': 'Esta herramienta no acepta este tipo de archivo:',
@@ -113,6 +115,7 @@ const es = {
   'footer.tag': 'Herramientas PDF gratuitas que nunca suben tus archivos.', 'footer.privacy': 'Privacidad', 'footer.security': 'Seguridad', 'footer.tools': 'Todas',
 };
 const fr = {
+  'demo.pages': '12 pages', 'demo.before': 'Avant', 'demo.after': 'Après', 'demo.note': 'Compressé sur cet appareil. Le texte reste net.',
   'nav.home': 'Accueil', 'nav.all': 'Tous les outils', 'nav.convert': 'Convertir', 'nav.edit': 'Modifier', 'nav.security': 'Confidentialité',
   'nav.search': 'Rechercher', 'nav.lang': 'Langue', 'nav.theme': 'Mode sombre', 'nav.menu': 'Menu',
   'hero.kicker': 'Gratuit · Sans inscription · Sans filigrane',
@@ -131,7 +134,7 @@ const fr = {
   'why.title': 'Conçu pour les cinq minutes dont vous avez besoin', 'why.1t': 'Privé par conception', 'why.2t': 'Rapide et gratuit', 'why.3t': 'Fonctionne partout',
   'faq.title': 'Questions fréquentes',
   'common.process': 'Traiter', 'common.download': 'Télécharger', 'common.again': 'Traiter un autre fichier', 'common.addMore': 'Ajouter des fichiers',
-  'common.remove': 'Retirer', 'common.working': 'Traitement…', 'common.done': 'Terminé !', 'common.error': 'Une erreur est survenue',
+  'common.remove': 'Retirer', 'common.working': 'Traitement…', 'common.done': 'Terminé', 'common.error': 'Une erreur est survenue',
   'common.copy': 'Copier', 'common.copied': 'Copié', 'common.downloadTxt': 'Télécharger .txt', 'common.back': 'Retour',
   'common.pages': 'pages', 'common.page': 'Page', 'common.options': 'Options', 'common.home': 'Accueil', 'common.allTools': 'Tous les outils',
   'common.related': 'Outils associés', 'common.how': 'Comment ça marche', 'common.wrongType': 'Cet outil n’accepte pas ce type de fichier :',
@@ -139,6 +142,7 @@ const fr = {
   'footer.tag': 'Des outils PDF gratuits qui n’envoient jamais vos fichiers.', 'footer.privacy': 'Confidentialité', 'footer.security': 'Sécurité', 'footer.tools': 'Tous les outils',
 };
 const de = {
+  'demo.pages': '12 Seiten', 'demo.before': 'Vorher', 'demo.after': 'Nachher', 'demo.note': 'Auf diesem Gerät komprimiert. Text bleibt scharf.',
   'nav.home': 'Start', 'nav.all': 'Alle Werkzeuge', 'nav.convert': 'Konvertieren', 'nav.edit': 'Bearbeiten', 'nav.security': 'Datenschutz',
   'nav.search': 'Werkzeuge suchen', 'nav.lang': 'Sprache', 'nav.theme': 'Dunkelmodus', 'nav.menu': 'Menü',
   'hero.kicker': 'Kostenlos · Ohne Anmeldung · Ohne Wasserzeichen',
@@ -157,7 +161,7 @@ const de = {
   'why.title': 'Gemacht für die fünf Minuten, die Sie brauchen', 'why.1t': 'Privat von Grund auf', 'why.2t': 'Schnell und kostenlos', 'why.3t': 'Funktioniert überall',
   'faq.title': 'Häufige Fragen',
   'common.process': 'Verarbeiten', 'common.download': 'Herunterladen', 'common.again': 'Weitere Datei verarbeiten', 'common.addMore': 'Weitere hinzufügen',
-  'common.remove': 'Entfernen', 'common.working': 'Wird verarbeitet…', 'common.done': 'Fertig!', 'common.error': 'Etwas ist schiefgelaufen',
+  'common.remove': 'Entfernen', 'common.working': 'Wird verarbeitet…', 'common.done': 'Fertig', 'common.error': 'Etwas ist schiefgelaufen',
   'common.copy': 'Kopieren', 'common.copied': 'Kopiert', 'common.downloadTxt': '.txt herunterladen', 'common.back': 'Zurück',
   'common.pages': 'Seiten', 'common.page': 'Seite', 'common.options': 'Optionen', 'common.home': 'Start', 'common.allTools': 'Alle Werkzeuge',
   'common.related': 'Verwandte Werkzeuge', 'common.how': 'So funktioniert es', 'common.wrongType': 'Dieser Dateityp wird nicht unterstützt:',
@@ -165,6 +169,7 @@ const de = {
   'footer.tag': 'Kostenlose PDF-Werkzeuge, die nie hochladen.', 'footer.privacy': 'Datenschutz', 'footer.security': 'Sicherheit', 'footer.tools': 'Alle Werkzeuge',
 };
 const pt = {
+  'demo.pages': '12 páginas', 'demo.before': 'Antes', 'demo.after': 'Depois', 'demo.note': 'Comprimido neste dispositivo. O texto continua nítido.',
   'nav.home': 'Início', 'nav.all': 'Todas', 'nav.convert': 'Converter', 'nav.edit': 'Editar', 'nav.security': 'Privacidade',
   'nav.search': 'Buscar ferramentas', 'nav.lang': 'Idioma', 'nav.theme': 'Modo escuro', 'nav.menu': 'Menu',
   'hero.kicker': 'Grátis · Sem cadastro · Sem marca d’água',
@@ -183,7 +188,7 @@ const pt = {
   'why.title': 'Feito para os cinco minutos de que você precisa', 'why.1t': 'Privado por padrão', 'why.2t': 'Rápido e grátis', 'why.3t': 'Funciona em qualquer lugar',
   'faq.title': 'Perguntas frequentes',
   'common.process': 'Processar', 'common.download': 'Baixar', 'common.again': 'Processar outro arquivo', 'common.addMore': 'Adicionar mais',
-  'common.remove': 'Remover', 'common.working': 'Processando…', 'common.done': 'Pronto!', 'common.error': 'Algo deu errado',
+  'common.remove': 'Remover', 'common.working': 'Processando…', 'common.done': 'Pronto', 'common.error': 'Algo deu errado',
   'common.copy': 'Copiar', 'common.copied': 'Copiado', 'common.downloadTxt': 'Baixar .txt', 'common.back': 'Voltar',
   'common.pages': 'páginas', 'common.page': 'Página', 'common.options': 'Opções', 'common.home': 'Início', 'common.allTools': 'Todas',
   'common.related': 'Ferramentas relacionadas', 'common.how': 'Como funciona', 'common.wrongType': 'Esta ferramenta não aceita este tipo de arquivo:',
@@ -191,6 +196,7 @@ const pt = {
   'footer.tag': 'Ferramentas PDF gratuitas que nunca enviam seus arquivos.', 'footer.privacy': 'Privacidade', 'footer.security': 'Segurança', 'footer.tools': 'Todas',
 };
 const hi = {
+  'demo.pages': '12 पेज', 'demo.before': 'पहले', 'demo.after': 'बाद में', 'demo.note': 'इसी डिवाइस पर कंप्रेस हुआ। टेक्स्ट साफ़ रहता है।',
   'nav.home': 'होम', 'nav.all': 'सभी टूल', 'nav.convert': 'कन्वर्ट', 'nav.edit': 'एडिट', 'nav.security': 'गोपनीयता',
   'nav.search': 'टूल खोजें', 'nav.lang': 'भाषा', 'nav.theme': 'डार्क मोड', 'nav.menu': 'मेनू',
   'hero.kicker': 'मुफ़्त · बिना साइन-अप · बिना वॉटरमार्क',
@@ -209,7 +215,7 @@ const hi = {
   'why.title': 'दस्तावेज़ ठीक करने के पाँच मिनट के लिए बना', 'why.1t': 'डिज़ाइन से निजी', 'why.2t': 'तेज़ और मुफ़्त', 'why.3t': 'हर जगह चलता है',
   'faq.title': 'अक्सर पूछे जाने वाले प्रश्न',
   'common.process': 'प्रोसेस करें', 'common.download': 'डाउनलोड', 'common.again': 'दूसरी फ़ाइल प्रोसेस करें', 'common.addMore': 'और फ़ाइलें जोड़ें',
-  'common.remove': 'हटाएँ', 'common.working': 'काम हो रहा है…', 'common.done': 'हो गया!', 'common.error': 'कुछ गलत हो गया',
+  'common.remove': 'हटाएँ', 'common.working': 'काम हो रहा है…', 'common.done': 'हो गया', 'common.error': 'कुछ गलत हो गया',
   'common.copy': 'कॉपी', 'common.copied': 'कॉपी हो गया', 'common.downloadTxt': '.txt डाउनलोड', 'common.back': 'वापस',
   'common.pages': 'पेज', 'common.page': 'पेज', 'common.options': 'विकल्प', 'common.home': 'होम', 'common.allTools': 'सभी टूल',
   'common.related': 'संबंधित टूल', 'common.how': 'यह कैसे काम करता है', 'common.wrongType': 'यह टूल इस फ़ाइल प्रकार को स्वीकार नहीं करता:',

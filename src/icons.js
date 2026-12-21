@@ -1,6 +1,5 @@
 // Line icons for every tool, drawn on a 24px grid with a 1.8 stroke.
 import { h } from './lib/util.js';
-import { catColor } from './registry.js';
 
 const DOC = '<path d="M14 2.8H7a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.8z"/><path d="M14 2.8v5h5"/>';
 const WORD = DOC + '<path d="M8.5 12h7M8.5 15h7M8.5 18h4.5"/>';
@@ -48,5 +47,5 @@ const P = {
 
 /** The coloured icon tile for a tool. size: 'sm' | 'md' | 'lg' */
 export function toolIcon(tool, size = 'md') {
-  return h('span', { class: 'ticon ' + size, style: { '--c': catColor(tool.cat) }, 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[tool.id] || DOC}</svg>` });
+  return h('span', { class: 'ticon ' + size, 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[tool.id] || DOC}</svg>` });
 }

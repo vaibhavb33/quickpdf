@@ -6,7 +6,7 @@ import wasmUrl from '@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url';
  * Run qpdf with args. Use "IN" and "OUT" as placeholders for the input/output paths.
  * Returns { ok, code, out (Uint8Array|null), log }.
  */
-export async function runQpdf(input, args) {
+async function runQpdf(input, args) {
   const log = [];
   // This build binds console.log/console.error when the module is created instead of
   // honouring print/printErr, so route the console into our log for the module's life.

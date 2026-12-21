@@ -3,7 +3,7 @@
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import {
-  PDFDocument, PDFName, pushGraphicsState, popGraphicsState, beginText, endText, setFontAndSize,
+  PDFDocument, pushGraphicsState, popGraphicsState, beginText, endText, setFontAndSize,
   setTextRenderingMode, TextRenderingMode, setTextMatrix, showText, setCharacterSqueeze,
 } from 'pdf-lib';
 import { toWinAnsi } from './util.js';
@@ -31,7 +31,6 @@ export function drawInvisibleText(page, font, text, x, y, size, width, angle = 0
     setCharacterSqueeze(squeeze), setTextMatrix(Math.cos(angle), Math.sin(angle), -Math.sin(angle), Math.cos(angle), x, y), showText(font.encodeText(s)), endText(), popGraphicsState(),
   );
 }
-export { PDFName };
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 export { pdfjs };

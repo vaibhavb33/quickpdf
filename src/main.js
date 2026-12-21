@@ -1,7 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/inter';
 import './styles.css';
-import { TOOLS, CATEGORIES, FILTERS, POPULAR, toolById, catColor, fileMatches } from './registry.js';
+import { TOOLS, CATEGORIES, FILTERS, POPULAR, toolById, fileMatches } from './registry.js';
 import { toolIcon } from './icons.js';
 import { t, toolName, toolDesc, toolSearchText, LANGS, getLang, setLang } from './i18n.js';
 import { h, $, $$, formatBytes } from './lib/util.js';
@@ -44,12 +44,12 @@ const ICON = {
 
 export function logo() {
   return h('a', { href: '/', class: 'logo', 'aria-label': 'PDFShots home' },
-    h('span', { class: 'logo-mark', html: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><linearGradient id="lg-q" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg-q)"/><path d="M10 8.5h8.2L23 13.3V22a1.5 1.5 0 0 1-1.5 1.5h-11.5A1.5 1.5 0 0 1 8.5 22V10A1.5 1.5 0 0 1 10 8.5z" fill="#fff"/><path d="M18 8.5v3.6a1.2 1.2 0 0 0 1.2 1.2H23" fill="none" stroke="#C7C9FB" stroke-width="1.4"/><path d="M12 16.5h7M12 19.5h4.5" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round"/></svg>' }),
+    h('span', { class: 'logo-mark', html: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4F46E5"/><path d="M10 8.5h8.2L23 13.3V22a1.5 1.5 0 0 1-1.5 1.5h-11.5A1.5 1.5 0 0 1 8.5 22V10A1.5 1.5 0 0 1 10 8.5z" fill="#fff"/><path d="M18 8.5v3.6a1.2 1.2 0 0 0 1.2 1.2H23" fill="none" stroke="#C7C9FB" stroke-width="1.4"/><path d="M12 16.5h7M12 19.5h4.5" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round"/></svg>' }),
     h('span', { class: 'logo-word' }, 'PDFShots'));
 }
 
 export function toolCard(tool, onClick) {
-  const props = { class: 'tool-card', href: '/' + tool.id, style: { '--c': catColor(tool.cat) } };
+  const props = { class: 'tool-card', href: '/' + tool.id };
   if (onClick) props.onclick = (e) => { e.preventDefault(); onClick(tool); };
   return h('a', props,
     toolIcon(tool),
@@ -61,7 +61,7 @@ export function toolCard(tool, onClick) {
 function megaMenu(label, cats) {
   const panel = h('div', { class: 'mega', role: 'menu' },
     cats.map((c) => h('div', { class: 'mega-col' },
-      h('div', { class: 'mega-h', style: { '--c': catColor(c) } }, t('cat.' + c)),
+      h('div', { class: 'mega-h' }, t('cat.' + c)),
       TOOLS.filter((x) => x.cat === c).map((x) => h('a', { href: '/' + x.id, class: 'mega-link', role: 'menuitem' },
         toolIcon(x, 'xs'), toolName(x.id))))));
   const btn = h('button', { class: 'nav-btn', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false', html: label + ' ' + ICON.chevron });
@@ -257,6 +257,20 @@ function heroSearch() {
   return { box, input };
 }
 
+// A still of what Compress PDF hands back: the page, the before and after size, and where it ran.
+function heroDemo() {
+  const line = (w) => '<i style="width:' + w + '%"></i>';
+  return h('figure', { class: 'hero-demo', 'aria-label': 'Example: a 12-page PDF compressed from 4.8 MB to 186 KB on this device' },
+    h('div', { class: 'hd-page', 'aria-hidden': 'true', html:
+      '<span class="hd-photo"></span><span class="hd-lines">' + [92, 100, 84, 96, 60].map(line).join('') + '</span>' +
+      '<span class="hd-lines two">' + [100, 88, 94, 70].map(line).join('') + '</span>' }),
+    h('figcaption', { class: 'hd-panel' },
+      h('div', { class: 'hd-file' }, h('b', {}, 'visa-application.pdf'), h('span', {}, t('demo.pages'))),
+      h('div', { class: 'hd-row' }, h('span', {}, t('demo.before')), h('span', { class: 'hd-bar' }, h('i', { style: { width: '100%' } })), h('b', {}, '4.8 MB')),
+      h('div', { class: 'hd-row now' }, h('span', {}, t('demo.after')), h('span', { class: 'hd-bar' }, h('i', { style: { width: '4%' } })), h('b', {}, '186 KB')),
+      h('p', { class: 'hd-note', html: ICON.lock + '<span>' + t('demo.note') + '</span>' })));
+}
+
 function home() {
   const why = [
     [ICON.shield, 'why.1t', 'why.1d'],
@@ -267,10 +281,12 @@ function home() {
   return h('main', { id: 'main' },
     h('section', { class: 'hero' },
       h('div', { class: 'wrap hero-in' },
-        h('p', { class: 'kicker', html: ICON.lock + '<span>' + t('hero.kicker') + '</span>' }),
-        h('h1', {}, t('hero.title')),
-        h('p', { class: 'lede' }, t('hero.sub')),
-        search.box)),
+        h('div', { class: 'hero-copy' },
+          h('p', { class: 'kicker', html: ICON.lock + '<span>' + t('hero.kicker') + '</span>' }),
+          h('h1', {}, t('hero.title')),
+          h('p', { class: 'lede' }, t('hero.sub')),
+          search.box),
+        heroDemo())),
     directory({ input: search.input }),
     h('section', { class: 'drop-band wrap' },
       h('div', { class: 'db-copy' },

@@ -39,10 +39,6 @@ export async function readBytes(file) {
   return new Uint8Array(await file.arrayBuffer());
 }
 
-export function blobOf(data, type = 'application/pdf') {
-  return data instanceof Blob ? data : new Blob([data], { type });
-}
-
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -96,10 +92,6 @@ export function uniquePages(groups) {
   return [...new Set(groups.flat())];
 }
 
-export function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
 export function nextFrame() {
   // Yield so the UI can paint. rAF is paused in hidden tabs, so a timeout backs it up.
   return new Promise((r) => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 50); });
@@ -135,7 +127,7 @@ export async function blobToBytes(blob) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-export function loadImage(src) {
+function loadImage(src) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => res(img);
@@ -159,7 +151,7 @@ export function debounce(fn, ms = 200) {
 }
 
 /** An error whose message is meant for the user (shown as-is, not logged as a bug). */
-export function userError(msg) {
+function userError(msg) {
   const e = new Error(msg);
   e.friendly = true;
   return e;
