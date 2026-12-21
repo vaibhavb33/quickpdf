@@ -431,7 +431,8 @@ export const editPdf = {
     const slots = new Map(); // entry id -> slot
     const dims = (e) => { const v = vpOf(e); return e.rot % 180 ? [v.height, v.width] : [v.width, v.height]; };
     function fitZoom(mode) {
-      const W = Math.max(200, view.clientWidth - 48), H = Math.max(200, view.clientHeight - 40);
+      const padX = view.clientWidth < 600 ? 20 : 48;
+      const W = Math.max(200, view.clientWidth - padX), H = Math.max(200, view.clientHeight - 40);
       const e = pages[curIdx] || pages[0];
       const [w, hh] = dims(e);
       const zw = W / w;
@@ -473,6 +474,7 @@ export const editPdf = {
       const slot = h('div', { class: 'st-slot', role: 'group' }, pg);
       const s = { id: e.id, slot, pg, canvasBox, tl, ff, layer, hits, label, renderedZ: 0, linesFor: null };
       pg.addEventListener('pointerdown', (ev) => onPageDown(ev, s));
+      pg.addEventListener('click', (ev) => onPageTap(ev, s));
       pg.addEventListener('dblclick', (ev) => onPageDbl(ev, s));
       io.observe(slot);
       return s;
@@ -825,7 +827,61 @@ export const editPdf = {
 
     // ---------------- inline text editing ----------------
     let editingId = null;
+    // Phones and tablets: typing into a few-pixel box on a zoomed-out page doesn't work, and iOS zooms
+    // the whole page in when a small field gets focus. Edit in a full-width box instead.
+    const touchUI = () => window.matchMedia('(pointer: coarse)').matches;
+    let sheet = null;
+    function closeTextSheet() {
+      if (!sheet) return;
+      const sh = sheet;
+      sheet = null;
+      if (window.visualViewport) window.visualViewport.removeEventListener('resize', sh.place), window.visualViewport.removeEventListener('scroll', sh.place);
+      sh.el.remove();
+    }
+    function openTextSheet(o) {
+      closeTextSheet();
+      const isNew = o.type === 'text' && o.text === 'Type here';
+      const title = o.type === 'textedit' ? 'Edit text' : isNew ? 'Add text' : 'Edit text';
+      const ta = h('textarea', { class: 'ts-input', rows: o.type === 'textedit' ? 2 : 3, placeholder: o.type === 'textedit' ? 'Text for this line' : 'Type your text', autocapitalize: 'sentences', 'aria-label': title });
+      ta.value = isNew ? '' : o.text;
+      const finish = (save) => {
+        if (!sheet) return;
+        closeTextSheet();
+        if (!objs.includes(o)) return;
+        const v = save ? ta.value.replace(/\r/g, '') : o.text;
+        if (o.type === 'text' && (!v.trim() || (!save && isNew))) { removeObjs([o]); renderPanel(); return; }
+        if (v !== o.text) {
+          o.text = v;
+          paint(o);
+          const el = els.get(o.id);
+          if (el) el.classList.toggle('empty', !o.text);
+          updateTextNotes(o);
+          commit('type:' + o.id);
+        }
+        selectOnly(o);
+        renderPanel();
+      };
+      const cancel = h('button', { type: 'button', class: 'btn ghost', onclick: () => finish(false) }, 'Cancel');
+      const done = h('button', { type: 'button', class: 'btn primary', onclick: () => finish(true) }, 'Done');
+      ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); finish(false); } ev.stopPropagation(); });
+      const el = h('div', { class: 'ts-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        h('div', { class: 'ts-card' },
+          h('div', { class: 'ts-head' }, h('b', {}, title), o.type === 'textedit' ? h('span', { class: 'ts-sub' }, 'Page ' + (pages.findIndex((x) => x.id === o.pid) + 1)) : null),
+          ta,
+          h('div', { class: 'ts-foot' }, cancel, done)));
+      // Keep the box in view above the keyboard while iOS scrolls the visual viewport.
+      const place = () => { const vv = window.visualViewport; el.style.top = (vv ? vv.offsetTop : 0) + 'px'; };
+      sheet = { el, place, o };
+      document.body.append(el);
+      place();
+      if (window.visualViewport) { window.visualViewport.addEventListener('resize', place); window.visualViewport.addEventListener('scroll', place); }
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+    ctx.onCleanup(closeTextSheet);
+
     function startEditing(o, caretAtEnd) {
+      if (touchUI()) { selectOnly(o); openTextSheet(o); return; }
       const el = els.get(o.id);
       if (!el) return;
       const tx = el.querySelector('.tx');
@@ -906,9 +962,25 @@ export const editPdf = {
       if (o && (o.type === 'text' || o.type === 'textedit')) startEditing(o, true);
     }
 
+    // On touch, the page scrolls under the finger in these tools, so they act on a clean tap (click),
+    // never on touch-down. A click also lets iOS open the keyboard for the text box.
+    const TAP_TOOLS = new Set(['select', 'edittext', 'addtext', 'note']);
+    let pendingTap = false, pendingEdit = null;
+    function onPageTap(ev, s) {
+      if (pendingEdit) { const o = pendingEdit; pendingEdit = null; if (objs.includes(o)) startEditing(o, true); return; }
+      if (!pendingTap) return;
+      pendingTap = false;
+      onPageDown({ button: 0, target: ev.target, clientX: ev.clientX, clientY: ev.clientY, shiftKey: false, pointerType: 'touch', tap: true, preventDefault() {} }, s);
+    }
     function onPageDown(ev, s) {
       if (ev.button !== 0) return;
       const t = ev.target;
+      if (ev.pointerType === 'touch' && !ev.tap) {
+        pendingTap = false; pendingEdit = null;
+        const hit = t.closest('.so');
+        const ho = hit ? objs.find((x) => x.id === hit.dataset.id) : null;
+        if (TAP_TOOLS.has(tool) && (!ho || ho.type === 'textedit') && !t.closest('[data-h]')) { closeMenus(); pendingTap = true; return; }
+      }
       if (t.closest('.tx') && t.closest('.tx').isContentEditable) return;
       const e = entryById(s.id);
       closeMenus();
@@ -930,7 +1002,7 @@ export const editPdf = {
           moving.forEach((m, k) => { Object.assign(m, cloneObj(start[k])); moveBy(m, p.x - p0.x, p.y - p0.y); paint(m); });
         }, (p0, p, moved) => {
           if (moved) { commit(); renderPanel(); }
-          else if (wasOnly && o.type === 'text') startEditing(o, true);
+          else if (wasOnly && o.type === 'text') { if (ev.pointerType === 'touch') pendingEdit = o; else startEditing(o, true); }
           else if (o.type === 'link' && tool === 'link') focusPanel('url');
         });
         return;
@@ -956,7 +1028,7 @@ export const editPdf = {
           if (li < 0) {
             const an = s.linesFor;
             const msg = e.src == null ? 'This is a new blank page. Use Add text instead.'
-              : an && an.lines.length ? 'Click directly on a line of text.' + (an.rotated ? ' Only horizontal lines can be edited; text set at an angle or vertically stays as it is.' : '')
+              : an && an.lines.length ? (touchUI() ? 'Tap directly on a line of text.' : 'Click directly on a line of text.') + (an.rotated ? ' Only horizontal lines can be edited; text set at an angle or vertically stays as it is.' : '')
                 : an && an.rotated ? 'The text on this page runs at an angle or vertically. Only horizontal lines can be edited; use Whiteout and Add text instead.'
                   : 'No editable text found on this page. A scanned page is a picture, so use Whiteout and Add text, or run OCR PDF and then PDF to Word for bigger rewrites.';
             ctx.toast(msg, 'info');

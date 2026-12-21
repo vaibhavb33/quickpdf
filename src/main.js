@@ -1,6 +1,11 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/inter';
 import './styles.css';
+
+if (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1';
+}
 import { TOOLS, CATEGORIES, FILTERS, POPULAR, toolById, fileMatches } from './registry.js';
 import { toolIcon } from './icons.js';
 import { t, toolName, toolDesc, toolSearchText, LANGS, getLang, setLang } from './i18n.js';
