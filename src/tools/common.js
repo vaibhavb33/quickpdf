@@ -95,7 +95,7 @@ export function pageGrid(entries, opts = {}) {
   }
 
   if (opts.sortable) {
-    sortable = Sortable.create(grid, {
+    sortable = Sortable.create(grid, { delay: 180, delayOnTouchOnly: true, touchStartThreshold: 5,
       animation: 160,
       ghostClass: 'sortable-ghost',
       filter: '.pg-tools button',
@@ -144,7 +144,7 @@ export function fileList(ctx, { thumb, sub, onChange } = {}) {
     }));
     onChange && onChange();
   };
-  Sortable.create(ul, {
+  Sortable.create(ul, { delay: 180, delayOnTouchOnly: true, touchStartThreshold: 5,
     animation: 160, handle: '.file-item', ghostClass: 'sortable-ghost', filter: '.x-btn', preventOnFilter: false,
     onEnd: () => { const order = [...ul.children].map((li) => li._file); ctx.setFiles(order); },
   });

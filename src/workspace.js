@@ -327,7 +327,8 @@ export function mountTool(main, tool, { toolCard }) {
     };
     const shareable = canShareFiles([asFile(outputs[0])]);
     const dlBtn = h('button', { type: 'button', class: 'btn primary big', onclick: dlAll });
-    const setDlLabel = () => { dlBtn.textContent = single ? `${t('common.download')} ${outputs[0].name}` : `${t('common.download')} ${outputs.length} files (.zip)`; };
+    // The name is in the field above, so a long one never crowds the button.
+    const setDlLabel = () => { dlBtn.textContent = single ? t('common.download') + ' ' + (splitExt(outputs[0].name)[1].slice(1).toUpperCase() || 'file') : `${t('common.download')} ${outputs.length} files (.zip)`; dlBtn.title = single ? outputs[0].name : zipOut.name; };
     setDlLabel();
     const pdfOut = outputs.filter((o) => /\.pdf$/i.test(o.name));
     const next = pdfOut.length === 1 ? POPULAR.map(toolById).filter((x) => x && x.accept.ext.includes('pdf') && x.id !== tool.id).slice(0, 8) : [];

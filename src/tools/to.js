@@ -90,7 +90,7 @@ function imagesTool() {
           return card;
         }));
       };
-      Sortable.create(grid, { animation: 160, filter: '.x-btn', preventOnFilter: false, onEnd: () => ctx.setFiles([...grid.children].map((c) => c._file)) });
+      Sortable.create(grid, { delay: 180, delayOnTouchOnly: true, touchStartThreshold: 5, animation: 160, filter: '.x-btn', preventOnFilter: false, onEnd: () => ctx.setFiles([...grid.children].map((c) => c._file)) });
       ctx.onFiles(draw);
       ctx.stage.append(stageBar([count], [
         h('button', { type: 'button', class: 'btn ghost small', onclick: () => ctx.setFiles([...ctx.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))) }, 'Sort A→Z'),
