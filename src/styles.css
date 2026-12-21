@@ -393,7 +393,6 @@ kbd { white-space: nowrap; font: 500 .68rem var(--mono); border: 1px solid var(-
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs span[aria-current] { color: var(--ink-2); font-weight: 600; }
 .th-row { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.th-row .ticon { margin-bottom: 18px; }
 .th-row h1 { font-size: clamp(2rem, 4vw, 2.75rem); margin: 0 0 10px; }
 .th-desc { margin: 0 auto; max-width: 60ch; color: var(--muted); font-size: 1.1rem; }
 .tool-area { padding: 6px 0 40px; }
@@ -779,8 +778,6 @@ kbd { white-space: nowrap; font: 500 .68rem var(--mono); border: 1px solid var(-
 .is-working .tool-head { padding: 18px 0 18px; }
 .is-working .crumbs { margin-bottom: 10px; }
 .is-working .th-row { flex-direction: row; justify-content: center; gap: 12px; }
-.is-working .th-row .ticon { width: 40px; height: 40px; border-radius: 11px; margin: 0; }
-.is-working .th-row .ticon svg { width: 21px; height: 21px; }
 .is-working .th-row h1 { font-size: 1.6rem; margin: 0; }
 .is-working .th-desc { display: none; }
 .studio-work .side-h { display: none; }

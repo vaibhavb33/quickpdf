@@ -64,7 +64,6 @@ export function mountTool(main, tool, { toolCard }) {
       h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' },
         h('a', { href: '/' }, t('common.home')), h('span', {}, '/'), h('a', { href: '/tools' }, t('common.allTools')), h('span', {}, '/'), h('span', { 'aria-current': 'page' }, toolName(tool.id))),
       h('div', { class: 'th-row' },
-        toolIcon(tool, 'lg'),
         h('h1', {}, en ? seo.h1 : toolName(tool.id)),
         h('p', { class: 'th-desc' }, en ? seo.lead : toolDesc(tool.id)))));
   const area = h('section', { class: 'tool-area wrap' });
