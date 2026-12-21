@@ -155,14 +155,16 @@ export function mountTool(main, tool, { toolCard }) {
   side.append(h('h2', { class: 'side-h' }, t('common.options')), opts, errorBox, progressBox, actionBtn,
     h('button', { type: 'button', class: 'btn ghost block', onclick: restart }, t('drop.clear')));
   // On phones the main button can scroll out of view behind a long page grid: a bottom bar mirrors it.
-  const barBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => actionBtn.click() });
+  // A tool can give the bar its own next step (the editor offers Preview once changes are applied).
+  let barAlt = null;
+  const barBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => (barAlt ? barAlt.fn() : actionBtn.click()) });
   const barInfo = h('span');
   const actBar = h('div', { class: 'act-bar', 'aria-hidden': 'true' }, barInfo, barBtn);
   let btnSeen = true;
   let areaSeen = true;
   const syncBar = () => {
-    barBtn.textContent = actionBtn.textContent;
-    barBtn.disabled = actionBtn.disabled;
+    barBtn.textContent = barAlt ? barAlt.label : actionBtn.textContent;
+    barBtn.disabled = barAlt ? false : actionBtn.disabled;
     barInfo.textContent = files.length > 1 ? files.length + ' files' : (files[0] ? files[0].name : '');
     const show = !btnSeen && areaSeen && !actionBtn.hidden && actBar.isConnected;
     actBar.classList.toggle('in', show);
@@ -217,6 +219,8 @@ export function mountTool(main, tool, { toolCard }) {
     action(label, fn) { actionBtn.textContent = label; actionFn = fn; actionBtn.hidden = false; },
     hideAction() { actionBtn.hidden = true; },
     setActionEnabled(on) { actionBtn.disabled = !on; },
+    /** Phone bar only: show { label, fn } in place of the main action, or null to mirror it again. */
+    setBarAction(alt) { barAlt = alt || null; syncBar(); },
     progress(frac, msg) {
       progressBox.hidden = false;
       const pct = Math.max(0, Math.min(1, frac || 0));
@@ -252,6 +256,7 @@ export function mountTool(main, tool, { toolCard }) {
     opts.replaceChildren();
     errorBox.hidden = true;
     progressBox.hidden = true;
+    barAlt = null;
     actionBtn.hidden = true; // until the tool calls ctx.action()
     actionBtn.disabled = false;
     actionFn = null;

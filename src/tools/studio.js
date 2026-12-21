@@ -1604,6 +1604,8 @@ export const editPdf = {
       redoBtn.disabled = hi >= hist.length - 1;
       const d = isDirty();
       ctx.setActionEnabled(!working && (d || !!applied) && !isApplied());
+      // Phone bar: once the edits are applied, its next step is Preview, until something changes again.
+      ctx.setBarAction(!working && isApplied() ? { label: 'Preview', fn: () => runTask(previewNow) } : null);
       hint.hidden = d || !!applied;
       applyChrome();
     }
