@@ -11,6 +11,7 @@ import { go, routeOf, startRouter } from './nav.js';
 import { headFor, OG_IMAGE, OG_ALT, HOME_GUIDES } from './seo/render.js';
 import { postBySlug } from './blog/meta.js';
 import { SITE } from './seo/content.js';
+import { setupInstall } from './install.js';
 
 const app = document.getElementById('app');
 document.documentElement.lang = getLang();
@@ -363,3 +364,4 @@ function render() {
 }
 
 startRouter(render);
+setupInstall();
