@@ -39,15 +39,58 @@ export async function readBytes(file) {
   return new Uint8Array(await file.arrayBuffer());
 }
 
-export function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
+const UA = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+const IOS = /iP(hone|od|ad)/.test(UA) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// In-app browsers (Instagram, Facebook, Snapchat, LINE, WeChat, the Google app on iPhone) can't save files.
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|Line\/|MicroMessenger|GSA\//.test(UA);
+const standalone = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const asFile = (blob, name) => new File([blob], name, { type: blob.type || 'application/octet-stream' });
+
+/** The share sheet (with Save to Files) for browsers that can't download. Resolves false if sharing files isn't possible. */
+async function shareSave(blob, filename) {
+  const file = asFile(blob, filename);
+  try { if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) return false; } catch { return false; }
+  try { await navigator.share({ files: [file] }); }
+  catch (e) {
+    if (e && e.name === 'NotAllowedError') { saveSheet(file); return true; } // the tap was used up while the file was being made
+    if (!e || e.name !== 'AbortError') return false;
+  }
+  return true;
+}
+
+/** A Save button the person taps, so the share sheet opens from a fresh tap. */
+function saveSheet(file) {
+  document.querySelector('.save-sheet')?.remove();
+  const close = () => el.remove();
+  const el = h('div', { class: 'save-sheet', role: 'dialog', 'aria-label': 'Save file' },
+    h('div', { class: 'ss-txt' }, h('b', {}, 'Your file is ready'), h('span', {}, file.name)),
+    h('button', { type: 'button', class: 'btn primary', onclick: () => { close(); navigator.share({ files: [file] }).catch(() => {}); } }, 'Save file'),
+    h('button', { type: 'button', class: 'ss-x', 'aria-label': 'Close', onclick: close }, '✕'));
+  document.body.append(el);
+}
+
+function anchorDownload(blob, filename) {
+  // iPhone and iPad open a PDF or picture in their viewer in place of the page instead of saving it.
+  // A generic type makes Safari, Chrome and the others there save the file to Files.
+  const out = IOS && blob.type !== 'application/octet-stream' ? new Blob([blob], { type: 'application/octet-stream' }) : blob;
+  const url = URL.createObjectURL(out);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.rel = 'noopener';
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function downloadBlob(blob, filename) {
+  // An app opened from the iPhone home screen and in-app browsers can't save downloads: use the share sheet there.
+  if ((IOS && standalone()) || IN_APP) {
+    shareSave(blob, filename).then((ok) => { if (!ok) anchorDownload(blob, filename); });
+    return;
+  }
+  anchorDownload(blob, filename);
 }
 
 export async function zipFiles(entries, onProgress) {
